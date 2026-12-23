@@ -6,11 +6,11 @@ set_option linter.unusedSectionVars false
 /-!
 # Local Exchanges and the Component Dichotomy Lemma
 
-This file defines `ImprovingSwap` (size ≤ 3) and `GoodExchange` (size ≤ 4, radius ≤ 3),
-verifies the 4 local exchange operations (Op 1–Op 4), proves the Component Dichotomy Lemma
+This file defines `ImprovingSwap` (size ≤ 3) and `GoodExchange` (size ≤ 4, radius ≤ 4),
+verifies the local exchange operations (Op 1–Op 4), proves the Component Dichotomy Lemma
 for every path and cycle component of a `C`-free 2-matching `M`, and deduces
 `exists_many_good_verts`: if `M` has no `ImprovingSwap`, then
-`7 * O.card ≤ 8 * M.card + 7 * |G_verts|`.
+`9 * O.card ≤ 10 * M.card + 9 * |G_verts|`.
 -/
 
 namespace TwoECS
@@ -26,13 +26,13 @@ def ImprovingSwap (L : ℕ) (G : SimpleGraph V) [DecidableRel G.Adj]
     (M O S : Finset (Sym2 V)) : Prop :=
   S ⊆ M ∪ O ∧ S.card ≤ 3 ∧ IsCFreeTwoMatching L G (symmDiff M S) ∧ M.card < (symmDiff M S).card
 
-/-- A local (`|S| ≤ 4`, all endpoints in `ball (M ∪ O) u 3`) swap inside `M ∪ O` that preserves
+/-- A local (`|S| ≤ 4`, all endpoints in `ball (M ∪ O) u 4`) swap inside `M ∪ O` that preserves
 `|M|`, produces a `C`-free 2-matching, and strictly increases `|M ∩ O|`. -/
 def GoodExchange (L : ℕ) (G : SimpleGraph V) [DecidableRel G.Adj]
     (M O : Finset (Sym2 V)) (u : V) (S : Finset (Sym2 V)) : Prop :=
   S ⊆ M ∪ O ∧
   S.card ≤ 4 ∧
-  (∀ e ∈ S, ∀ x ∈ e, x ∈ ball (M ∪ O) u 3) ∧
+  (∀ e ∈ S, ∀ x ∈ e, x ∈ ball (M ∪ O) u 4) ∧
   IsCFreeTwoMatching L G (symmDiff M S) ∧
   (symmDiff M S).card = M.card ∧
   (M ∩ O).card < (symmDiff M S ∩ O).card
@@ -955,13 +955,13 @@ lemma op2c_even_pinch {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
   · rw [hM'_eq, Finset.card_insert_of_notMem he_add_notMerase, Finset.card_erase_add_one he_del_M]
   · exact symmDiff_pair_inter_card_gt he_add_notM he_del_M he_O hnext_notO
 
-/-- **Op 2d (Short Odd Path Close-and-Break)**: on path `P` with `3 ≤ P.length ≤ 7` and `Odd P.length`,
+/-- **Op 2d (Short Odd Path Close-and-Break)**: on path `P` with `3 ≤ P.length ≤ 9` and `Odd P.length`,
 if `s(P[0], P[P.length - 1]) ∈ O \ M`, then since `O` has no odd cycle, some edge `s(P[i], P[i + 1])`
 is not in `O`, and swapping `{s(P[0], P[P.length - 1]), s(P[i], P[i + 1])}` is a `GoodExchange`
 anchored at `P[0]`. -/
 lemma op2d_short_odd_path {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
-    {P : List V} (hP : IsPathList M P) (h3 : 3 ≤ P.length) (h7 : P.length ≤ 7)
+    {P : List V} (hP : IsPathList M P) (h3 : 3 ≤ P.length) (h9 : P.length ≤ 9)
     (hodd_P : Odd P.length)
     (he_O : s(P[0]'(by omega), P[P.length - 1]'(by omega)) ∈ O)
     (he_notM : s(P[0]'(by omega), P[P.length - 1]'(by omega)) ∉ M) :
@@ -1041,8 +1041,8 @@ lemma op2d_short_odd_path {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     intro v
     rw [hM'_eq]
     exact (deg_mono (Finset.erase_subset e_del M1) v).trans (hdegM1 v)
-  -- Every vertex `P[k]` (`k < P.length ≤ 7`) is in `ball (M ∪ O) P[0] 3`!
-  have hall_ball : ∀ k (hk : k < P.length), P[k]'hk ∈ ball (M ∪ O) (P[0]'(by omega)) 3 := by
+  -- Every vertex `P[k]` (`k < P.length ≤ 9`) is in `ball (M ∪ O) P[0] 4`!
+  have hall_ball : ∀ k (hk : k < P.length), P[k]'hk ∈ ball (M ∪ O) (P[0]'(by omega)) 4 := by
     have hfwd : ∀ k (hk : k < P.length), P[k]'hk ∈ ball (M ∪ O) (P[0]'(by omega)) k := by
       intro k
       induction k with
@@ -1068,8 +1068,8 @@ lemma op2d_short_odd_path {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
         have heq : 1 + d + 1 = 1 + (d + 1) := by omega
         rwa [heq] at h1
     intro k hk
-    by_cases hk3 : k ≤ 3
-    · exact ball_mono _ _ hk3 (hfwd k hk)
+    by_cases hk4 : k ≤ 4
+    · exact ball_mono _ _ hk4 (hfwd k hk)
     · have hd : P.length - 1 - k < P.length := by omega
       have h1 := hbwd (P.length - 1 - k) hd
       have hidx : P.length - 1 - (P.length - 1 - k) = k := by omega
@@ -1162,374 +1162,562 @@ lemma triangle_contradiction {G : SimpleGraph V} [DecidableRel G.Adj] {O : Finse
   obtain ⟨p, hp, hplen, _⟩ := isCycleList_exists_cycle hndO hC
   exact hO.2 ⟨a, p, hp, by rw [hplen]; exact ⟨1, rfl⟩⟩
 
-/-! ### Op 3 (`P_6 → C_6`, `|S| = 3`) and Op 4 (`P_7` Double-Swap, `|S| = 4`) -/
+/-! ### Op 3 (Unified Even Path → Even Cycle, `|S| = 3`) and Op 4 (Unified Odd Path Double-Swap, `|S| = 4`) -/
 
-/-- **Op 3 (`P_6 → C_6`, `|S| = 3`)**: On `P = [p0, p1, p2, p3, p4, p5]`, if `s(p0, p2) ∈ O` and
-`s(p1, p5) ∈ O`, then `S = {s(p0, p2), s(p1, p2), s(p1, p5)}` turns `P` into the even 6-cycle
-`[p0, p1, p5, p4, p3, p2]` and increases `|M|` by 1 (`ImprovingSwap`). -/
-lemma op3_p6_to_c6 {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
+/-- **Op 3 (Even Path → Even Cycle, `|S| = 3`)**: On any even-length path `P` (`4 ≤ P.length`,
+`Even P.length`), if `2 ≤ j`, `j + 2 ≤ P.length`, `s(P[0], P[j]) ∈ O`, and
+`s(P[j - 1], P[P.length - 1]) ∈ O`, then `S = {s(P[0], P[j]), s(P[j - 1], P[j]),
+s(P[j - 1], P[P.length - 1])}` turns `P` into the even cycle `P.take j ++ (P.drop j).reverse`
+and increases `|M|` by 1 (`ImprovingSwap`). -/
+lemma op3_even_path_to_cycle {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
-    {p0 p1 p2 p3 p4 p5 : V}
-    (hP : IsPathList M [p0, p1, p2, p3, p4, p5])
-    (h02 : s(p0, p2) ∈ O) (h15 : s(p1, p5) ∈ O) :
-    ImprovingSwap L G M O {s(p0, p2), s(p1, p2), s(p1, p5)} := by
+    {P : List V} (hP : IsPathList M P) (h4 : 4 ≤ P.length) (heven : Even P.length)
+    {j : ℕ} (hj2 : 2 ≤ j) (hj_lt : j + 2 ≤ P.length)
+    (h0j : s(P[0]'(by omega), P[j]'(by omega)) ∈ O)
+    (hjm_last : s(P[j - 1]'(by omega), P[P.length - 1]'(by omega)) ∈ O) :
+    ImprovingSwap L G M O
+      {s(P[0]'(by omega), P[j]'(by omega)),
+       s(P[j - 1]'(by omega), P[j]'(by omega)),
+       s(P[j - 1]'(by omega), P[P.length - 1]'(by omega))} := by
   have hndM : NoDiag M := noDiag_of_subset_edgeFinset hM.1.1
-  have hndP := hP.nodup
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, List.nodup_nil,
-    not_false_eq_true, and_true] at hndP
-  rcases hndP with ⟨⟨h01, h02ne, h03, h04, h05⟩, ⟨h12, h13, h14, h15ne⟩,
-    ⟨h23, h24, h25⟩, ⟨h34, h35⟩, h45⟩
-  have hm01 : s(p0, p1) ∈ M := hP.adj 0 (by simp)
-  have hm12 : s(p1, p2) ∈ M := hP.adj 1 (by simp)
-  have hm23 : s(p2, p3) ∈ M := hP.adj 2 (by simp)
-  have hm34 : s(p3, p4) ∈ M := hP.adj 3 (by simp)
-  have hm45 : s(p4, p5) ∈ M := hP.adj 4 (by simp)
-  have hnot02 : s(p0, p2) ∉ M := fun h => by
-    have := isPathList_adj_idx hndM hM.1.2 hP (i := 0) (j := 2) (by simp) (by simp) h; omega
-  have hnot15 : s(p1, p5) ∉ M := fun h => by
-    have := isPathList_adj_idx hndM hM.1.2 hP (i := 1) (j := 5) (by simp) (by simp) h; omega
-  have hne_02_15 : s(p0, p2) ≠ s(p1, p5) := by
-    intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-    · exact h01 h
-    · exact h05 h
-  have hne_02_12 : s(p0, p2) ≠ s(p1, p2) := fun h => hnot02 (h ▸ hm12)
-  have hne_15_12 : s(p1, p5) ≠ s(p1, p2) := fun h => hnot15 (h ▸ hm12)
-  let S : Finset (Sym2 V) := {s(p0, p2), s(p1, p2), s(p1, p5)}
-  have hM'_eq : symmDiff M S = insert s(p0, p2) (insert s(p1, p5) (M.erase s(p1, p2))) := by
+  let e1 := s(P[0]'(by omega), P[j]'(by omega))
+  let e_del := s(P[j - 1]'(by omega), P[j]'(by omega))
+  let e2 := s(P[j - 1]'(by omega), P[P.length - 1]'(by omega))
+  have hm_del : e_del ∈ M := by
+    have := hP.adj (j - 1) (by omega)
+    have heq : j - 1 + 1 = j := by omega
+    simpa only [heq] using this
+  have hnot1 : e1 ∉ M := fun h => by
+    have := isPathList_adj_idx hndM hM.1.2 hP (i := 0) (j := j) (by omega) (by omega) h; omega
+  have hnot2 : e2 ∉ M := fun h => by
+    have := isPathList_adj_idx hndM hM.1.2 hP (i := j - 1) (j := P.length - 1) (by omega) (by omega) h; omega
+  have hne_12 : e1 ≠ e2 := by
+    intro heq
+    rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
+    · exact list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega) h
+    · exact list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega) h
+  have hne_1d : e1 ≠ e_del := fun h => hnot1 (h ▸ hm_del)
+  have hne_2d : e2 ≠ e_del := fun h => hnot2 (h ▸ hm_del)
+  let S : Finset (Sym2 V) := {e1, e_del, e2}
+  have hM'_eq : symmDiff M S = insert e1 (insert e2 (M.erase e_del)) := by
     ext e
     simp only [S, Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
-    by_cases h1 : e = s(p0, p2)
-    · subst h1; simp [hnot02, hne_02_12, hne_02_15]
-    · by_cases h2 : e = s(p1, p2)
-      · subst h2; simp [hm12, Ne.symm hne_02_12, Ne.symm hne_15_12]
-      · by_cases h3 : e = s(p1, p5)
-        · subst h3; simp [hnot15, Ne.symm hne_02_15, hne_15_12]
+    by_cases h1 : e = e1
+    · subst h1; simp [hnot1, hne_1d, hne_12]
+    · by_cases h2 : e = e_del
+      · subst h2; simp [hm_del, Ne.symm hne_1d, Ne.symm hne_2d]
+      · by_cases h3 : e = e2
+        · subst h3; simp [hnot2, Ne.symm hne_12, hne_2d]
         · simp [h1, h2, h3]
-  have hnot15' : s(p1, p5) ∉ M.erase s(p1, p2) := fun h => hnot15 (Finset.mem_of_mem_erase h)
-  have hnot02' : s(p0, p2) ∉ insert s(p1, p5) (M.erase s(p1, p2)) := by
+  have hnot2' : e2 ∉ M.erase e_del := fun h => hnot2 (Finset.mem_of_mem_erase h)
+  have hnot1' : e1 ∉ insert e2 (M.erase e_del) := by
     rw [Finset.mem_insert, Finset.mem_erase]
     rintro (h | ⟨_, h⟩)
-    · exact hne_02_15 h
-    · exact hnot02 h
+    · exact hne_12 h
+    · exact hnot1 h
   have hSG : S ⊆ G.edgeFinset := by
     intro e he
     simp only [S, Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl
-    · exact hO.1.1 h02
-    · exact hM.1.1 hm12
-    · exact hO.1.1 h15
-  have hdeg0 : deg M p0 = 1 := by rcases hP.deg_first with ⟨h, _⟩ | ⟨_, hd⟩; simp at h; exact hd
-  have hdeg5 : deg M p5 = 1 := by rcases hP.deg_last with ⟨h, _⟩ | ⟨_, hd⟩; simp at h; exact hd
+    · exact hO.1.1 h0j
+    · exact hM.1.1 hm_del
+    · exact hO.1.1 hjm_last
+  have hdeg0 : deg M (P[0]'(by omega)) = 1 := by
+    rcases hP.deg_first with ⟨h, _⟩ | ⟨_, hd⟩ <;> omega
+  have hdeglast : deg M (P[P.length - 1]'(by omega)) = 1 := by
+    rcases hP.deg_last with ⟨h, _⟩ | ⟨_, hd⟩ <;> omega
   have hdeg_all : ∀ v, deg (symmDiff M S) v ≤ 2 := by
     intro v
-    rw [hM'_eq, deg_insert_of_not_mem hnot02', deg_insert_of_not_mem hnot15']
-    have her := deg_erase_of_mem hm12 v
+    rw [hM'_eq, deg_insert_of_not_mem hnot1', deg_insert_of_not_mem hnot2']
+    have her := deg_erase_of_mem hm_del v
     have hm := hM.1.2 v
-    by_cases hv0 : v = p0
+    by_cases hv0 : v = P[0]'(by omega)
     · rw [hv0] at her ⊢
-      have h1 : p0 ∈ s(p0, p2) := Sym2.mem_mk_left _ _
-      have h2 : p0 ∉ s(p1, p5) := by rw [Sym2.mem_iff]; push Not; exact ⟨h01, h05⟩
+      have h1 : P[0]'(by omega) ∈ e1 := Sym2.mem_mk_left _ _
+      have h2 : P[0]'(by omega) ∉ e2 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
       simp only [h1, h2, ↓reduceIte]; omega
-    · by_cases hv1 : v = p1
-      · rw [hv1] at her hm ⊢
-        have h1 : p1 ∉ s(p0, p2) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h01, h12⟩
-        have h2 : p1 ∈ s(p1, p5) := Sym2.mem_mk_left _ _
-        have h3 : p1 ∈ s(p1, p2) := Sym2.mem_mk_left _ _
+    · by_cases hvjm : v = P[j - 1]'(by omega)
+      · rw [hvjm] at her hm ⊢
+        have h1 : P[j - 1]'(by omega) ∉ e1 := by
+          rw [Sym2.mem_iff]; push Not
+          exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+                 list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+        have h2 : P[j - 1]'(by omega) ∈ e2 := Sym2.mem_mk_left _ _
+        have h3 : P[j - 1]'(by omega) ∈ e_del := Sym2.mem_mk_left _ _
         simp only [h1, h2, h3, ↓reduceIte] at her ⊢; omega
-      · by_cases hv2 : v = p2
-        · rw [hv2] at her hm ⊢
-          have h1 : p2 ∈ s(p0, p2) := Sym2.mem_mk_right _ _
-          have h2 : p2 ∉ s(p1, p5) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h12, h25⟩
-          have h3 : p2 ∈ s(p1, p2) := Sym2.mem_mk_right _ _
+      · by_cases hvj : v = P[j]'(by omega)
+        · rw [hvj] at her hm ⊢
+          have h1 : P[j]'(by omega) ∈ e1 := Sym2.mem_mk_right _ _
+          have h2 : P[j]'(by omega) ∉ e2 := by
+            rw [Sym2.mem_iff]; push Not
+            exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+                   list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+          have h3 : P[j]'(by omega) ∈ e_del := Sym2.mem_mk_right _ _
           simp only [h1, h2, h3, ↓reduceIte] at her ⊢; omega
-        · by_cases hv5 : v = p5
-          · rw [hv5] at her ⊢
-            have h1 : p5 ∉ s(p0, p2) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h05, Ne.symm h25⟩
-            have h2 : p5 ∈ s(p1, p5) := Sym2.mem_mk_right _ _
+        · by_cases hvl : v = P[P.length - 1]'(by omega)
+          · rw [hvl] at her ⊢
+            have h1 : P[P.length - 1]'(by omega) ∉ e1 := by
+              rw [Sym2.mem_iff]; push Not
+              exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+                     list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+            have h2 : P[P.length - 1]'(by omega) ∈ e2 := Sym2.mem_mk_right _ _
             simp only [h1, h2, ↓reduceIte]; omega
-          · have h1 : v ∉ s(p0, p2) := by rw [Sym2.mem_iff]; push Not; exact ⟨hv0, hv2⟩
-            have h2 : v ∉ s(p1, p5) := by rw [Sym2.mem_iff]; push Not; exact ⟨hv1, hv5⟩
+          · have h1 : v ∉ e1 := by rw [Sym2.mem_iff]; push Not; exact ⟨hv0, hvj⟩
+            have h2 : v ∉ e2 := by rw [Sym2.mem_iff]; push Not; exact ⟨hvjm, hvl⟩
             simp only [h1, h2, ↓reduceIte]; omega
-  -- `Q' = [p0, p1, p5, p4, p3, p2]` is an even 6-cycle in `symmDiff M S`!
-  let Q' : List V := [p0, p1, p5, p4, p3, p2]
+  -- `Q' = P.take j ++ (P.drop j).reverse` is an even cycle of length `P.length` in `symmDiff M S`!
+  let Q' : List V := P.take j ++ (P.drop j).reverse
+  have hQ'_len : Q'.length = P.length := by
+    simp [Q', List.length_take, List.length_drop]; omega
+  have hQ'_perm : Q'.Perm P := by
+    have h1 : Q'.Perm (P.take j ++ P.drop j) :=
+      List.Perm.append_left _ (List.reverse_perm _)
+    rwa [List.take_append_drop] at h1
+  have hQ'_nd : Q'.Nodup := hQ'_perm.nodup_iff.mpr hP.nodup
+  have hQ'_get : ∀ i (hi : i < P.length),
+      Q'[i]'(by omega) =
+        if h : i < j then P[i]'(by omega) else P[P.length - 1 - (i - j)]'(by omega) := by
+    intro i hi
+    have htk : (P.take j).length = j := by simp [List.length_take]; omega
+    split_ifs with h
+    · rw [List.getElem_append_left (by omega : i < (P.take j).length), List.getElem_take]
+    · rw [List.getElem_append_right (by omega : (P.take j).length ≤ i), List.getElem_reverse,
+          List.getElem_drop]
+      congr 1; simp [List.length_drop]; omega
   have hQ'_cyc : IsCycleList (symmDiff M S) Q' := by
-    refine ⟨by simp [Q'], ?_, fun i hi => ?_⟩
-    · simp only [Q', List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-        List.nodup_nil, not_false_eq_true, and_true]
-      exact ⟨⟨h01, h05, h04, h03, h02ne⟩, ⟨h15ne, h14, h13, h12⟩,
-             ⟨Ne.symm h45, Ne.symm h35, Ne.symm h25⟩, ⟨Ne.symm h34, Ne.symm h24⟩, Ne.symm h23⟩
-    · simp only [Q', List.length_cons, List.length_nil] at hi
-      rw [hM'_eq, Finset.mem_insert, Finset.mem_insert, Finset.mem_erase]
-      match i with
-      | 0 =>
-        right; right; refine ⟨?_, hm01⟩
-        intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-        · exact h01 h
-        · exact h02ne h
-      | 1 => right; left; rfl
-      | 2 =>
-        right; right; refine ⟨?_, by rw [Sym2.eq_swap]; exact hm45⟩
-        intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-        · exact h15ne h.symm
-        · exact h25 h.symm
-      | 3 =>
-        right; right; refine ⟨?_, by rw [Sym2.eq_swap]; exact hm34⟩
-        intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-        · exact h14 h.symm
-        · exact h24 h.symm
-      | 4 =>
-        right; right; refine ⟨?_, by rw [Sym2.eq_swap]; exact hm23⟩
-        intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-        · exact h13 h.symm
-        · exact h23 h.symm
-      | 5 => left; dsimp [Q']; exact Sym2.eq_swap
+    refine ⟨by omega, hQ'_nd, fun i hi => ?_⟩
+    have hi_P : i < P.length := by omega
+    rw [hM'_eq, Finset.mem_insert, Finset.mem_insert, Finset.mem_erase]
+    by_cases hlast : i + 1 = P.length
+    · -- Wrap-around edge from `Q'[P.length - 1] = P[j]` to `Q'[0] = P[0]` is `e1`!
+      left
+      have hmod : (i + 1) % Q'.length = 0 := by rw [hlast, hQ'_len, Nat.mod_self]
+      rw [show Q'[(i + 1) % Q'.length]'(Nat.mod_lt _ (by omega)) = Q'[0]'(by omega) by congr 1]
+      rw [hQ'_get i hi_P, hQ'_get 0 (by omega)]
+      rw [dite_eq_right (by omega : ¬ i < j), dite_eq_left (by omega : 0 < j)]
+      have hidx : P.length - 1 - (i - j) = j := by omega
+      simp only [hidx, e1]; exact Sym2.eq_swap
+    · have hi1_P : i + 1 < P.length := by omega
+      have hmod : (i + 1) % Q'.length = i + 1 := Nat.mod_eq_of_lt (by omega)
+      rw [show Q'[(i + 1) % Q'.length]'(Nat.mod_lt _ (by omega)) = Q'[i + 1]'(by omega) by congr 1]
+      rw [hQ'_get i hi_P, hQ'_get (i + 1) hi1_P]
+      by_cases h1 : i + 1 < j
+      · have h0 : i < j := by omega
+        simp only [h0, h1, ↓reduceDIte]
+        right; right
+        refine ⟨?_, hP.adj i hi1_P⟩
+        intro heq
+        rcases Sym2.eq_iff.mp heq with ⟨ha, _⟩ | ⟨ha, _⟩
+        · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+        · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+      · by_cases h0 : i < j
+        · -- `i = j - 1`: connects `P[j - 1]` to `P[P.length - 1]`, which is `e2`!
+          simp only [h0, h1, ↓reduceDIte]
+          right; left
+          have hij : i = j - 1 := by omega
+          have hidx : P.length - 1 - (i + 1 - j) = P.length - 1 := by omega
+          simp only [hidx]
+          simp only [hij, e2]
+        · -- `i ≥ j`: connects `P[k + 1]` to `P[k]` where `k = P.length - 1 - (i + 1 - j) ≥ j`.
+          simp only [h0, h1, ↓reduceDIte]
+          right; right
+          refine ⟨?_, ?_⟩
+          · intro heq
+            rcases Sym2.eq_iff.mp heq with ⟨ha, _⟩ | ⟨_, hb⟩
+            · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+            · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+          · have := hP.adj (P.length - 1 - (i + 1 - j)) (by omega)
+            have heq : P.length - 1 - (i + 1 - j) + 1 = P.length - 1 - (i - j) := by omega
+            simp only [heq] at this
+            rwa [Sym2.eq_swap]
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro e he
     simp only [Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl
-    · exact Finset.mem_union_right _ h02
-    · exact Finset.mem_union_left _ hm12
-    · exact Finset.mem_union_right _ h15
-  · calc S.card ≤ ({s(p1, p2), s(p1, p5)} : Finset (Sym2 V)).card + 1 := Finset.card_insert_le _ _
-      _ ≤ (({s(p1, p5)} : Finset (Sym2 V)).card + 1) + 1 := Nat.add_le_add_right (Finset.card_insert_le _ _) 1
+    · exact Finset.mem_union_right _ h0j
+    · exact Finset.mem_union_left _ hm_del
+    · exact Finset.mem_union_right _ hjm_last
+  · calc S.card ≤ ({e_del, e2} : Finset (Sym2 V)).card + 1 := Finset.card_insert_le _ _
+      _ ≤ (({e2} : Finset (Sym2 V)).card + 1) + 1 := Nat.add_le_add_right (Finset.card_insert_le _ _) 1
       _ = 3 := by simp
-  · apply local_modify_isCFree hM hSG (C := ([p0, p1, p2, p3, p4, p5] : List V).toFinset)
+  · apply local_modify_isCFree hM hSG (C := P.toFinset)
       (fun u hu w huw => List.mem_toFinset.mpr (isPathList_closed hndM hM.1.2 hP (List.mem_toFinset.mp hu) huw))
       (fun e he v hv => by
         simp only [S, Finset.mem_insert, Finset.mem_singleton] at he
-        rw [List.mem_toFinset]
         rcases he with rfl | rfl | rfl <;> rw [Sym2.mem_iff] at hv <;>
-          rcases hv with rfl | rfl <;> simp)
+          rcases hv with rfl | rfl <;> exact List.mem_toFinset.mpr (List.getElem_mem _))
       (fun v _ => hdeg_all v)
     intro v hv p hp hodd _
-    have hvQ : v ∈ Q' := by
-      rw [List.mem_toFinset] at hv
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-      simp only [Q', List.mem_cons, List.not_mem_nil, or_false]
-      tauto
+    have hvQ : v ∈ Q' := hQ'_perm.mem_iff.mpr (List.mem_toFinset.mp hv)
     have hM'G : symmDiff M S ⊆ G.edgeFinset := symmDiff_subset_of_subset hM.1.1 hSG
     have hlen_eq := cycleList_cycle_length (noDiag_of_subset_edgeFinset hM'G) hdeg_all hQ'_cyc hvQ p hp
-    rw [hlen_eq] at hodd
-    have hQlen : Q'.length = 6 := rfl
-    rw [hQlen] at hodd
-    obtain ⟨k, hk⟩ := hodd; omega
-  · rw [hM'_eq, Finset.card_insert_of_notMem hnot02', Finset.card_insert_of_notMem hnot15',
-        Finset.card_erase_add_one hm12]
+    rw [hlen_eq, hQ'_len] at hodd
+    exact Nat.not_even_iff_odd.mpr hodd heven
+  · rw [hM'_eq, Finset.card_insert_of_notMem hnot1', Finset.card_insert_of_notMem hnot2',
+        Finset.card_erase_add_one hm_del]
     omega
 
-/-- **Op 4 (`P_7` Double-Swap, `|S| = 4`)**: On `P = [p0, p1, p2, p3, p4, p5, p6]`, if
-`s(p0, p4) ∈ O`, `s(p2, p6) ∈ O`, `s(p1, p2) ∉ O`, and `s(p4, p5) ∉ O`, then
-`S = {s(p1, p2), s(p4, p5), s(p0, p4), s(p2, p6)}` is a `GoodExchange` anchored at `p0`
-(turns `P` into the path `[p1, p0, p4, p3, p2, p6, p5]`). -/
-lemma op4_p7_double_swap {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
+/-- **Op 4 (Unified Odd Path Double-Swap, `|S| = 4`, radius `≤ 4`)**: On any path `P` with
+`P.length ≤ 9` and indices `2 ≤ b ≤ 4`, `b < a`, `a + 2 < P.length`, if `s(P[0], P[a]) ∈ O`,
+`s(P[b], P[P.length - 1]) ∈ O`, `s(P[b - 1], P[b]) ∉ O`, and `s(P[a], P[a + 1]) ∉ O`, then
+`S = {s(P[b - 1], P[b]), s(P[a], P[a + 1]), s(P[0], P[a]), s(P[b], P[P.length - 1])}` is a
+`GoodExchange` anchored at `P[0]` (reorders `P` into a single path with endpoints `P[b - 1]`
+and `P[a + 1]`). -/
+lemma op4_odd_path_double_swap {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
-    {p0 p1 p2 p3 p4 p5 p6 : V}
-    (hP : IsPathList M [p0, p1, p2, p3, p4, p5, p6])
-    (h04 : s(p0, p4) ∈ O) (h26 : s(p2, p6) ∈ O)
-    (h12_notO : s(p1, p2) ∉ O) (h45_notO : s(p4, p5) ∉ O) :
-    HasGoodExchange L G M O p0 := by
+    {P : List V} (hP : IsPathList M P) (h9 : P.length ≤ 9)
+    {b a : ℕ} (hb2 : 2 ≤ b) (hb4 : b ≤ 4) (hba : b < a) (ha_lt : a + 2 < P.length)
+    (h0a : s(P[0]'(by omega), P[a]'(by omega)) ∈ O)
+    (hblast : s(P[b]'(by omega), P[P.length - 1]'(by omega)) ∈ O)
+    (hb_notO : s(P[b - 1]'(by omega), P[b]'(by omega)) ∉ O)
+    (ha_notO : s(P[a]'(by omega), P[a + 1]'(by omega)) ∉ O) :
+    HasGoodExchange L G M O (P[0]'(by omega)) := by
   have hndM : NoDiag M := noDiag_of_subset_edgeFinset hM.1.1
   have hndO : NoDiag O := noDiag_of_subset_edgeFinset hO.1.1
   have hndH : NoDiag (M ∪ O) := noDiag_union hndM hndO
-  have hndP := hP.nodup
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or, List.nodup_nil,
-    not_false_eq_true, and_true] at hndP
-  rcases hndP with ⟨⟨h01, h02, h03, h04ne, h05, h06⟩, ⟨h12, h13, h14, h15, h16⟩,
-    ⟨h23, h24, h25, h26ne⟩, ⟨h34, h35, h36⟩, ⟨h45, h46⟩, h56⟩
-  have hm01 : s(p0, p1) ∈ M := hP.adj 0 (by simp)
-  have hm12 : s(p1, p2) ∈ M := hP.adj 1 (by simp)
-  have hm23 : s(p2, p3) ∈ M := hP.adj 2 (by simp)
-  have hm34 : s(p3, p4) ∈ M := hP.adj 3 (by simp)
-  have hm45 : s(p4, p5) ∈ M := hP.adj 4 (by simp)
-  have hm56 : s(p5, p6) ∈ M := hP.adj 5 (by simp)
-  have hnot04 : s(p0, p4) ∉ M := fun h => by
-    have := isPathList_adj_idx hndM hM.1.2 hP (i := 0) (j := 4) (by simp) (by simp) h; omega
-  have hnot26 : s(p2, p6) ∉ M := fun h => by
-    have := isPathList_adj_idx hndM hM.1.2 hP (i := 2) (j := 6) (by simp) (by simp) h; omega
-  have hne_04_26 : s(p0, p4) ≠ s(p2, p6) := by
-    intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-    · exact h02 h
-    · exact h06 h
-  have hne_12_45 : s(p1, p2) ≠ s(p4, p5) := by
-    intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
-    · exact h14 h
-    · exact h15 h
-  have hne_04_12 : s(p0, p4) ≠ s(p1, p2) := fun h => hnot04 (h ▸ hm12)
-  have hne_04_45 : s(p0, p4) ≠ s(p4, p5) := fun h => hnot04 (h ▸ hm45)
-  have hne_26_12 : s(p2, p6) ≠ s(p1, p2) := fun h => hnot26 (h ▸ hm12)
-  have hne_26_45 : s(p2, p6) ≠ s(p4, p5) := fun h => hnot26 (h ▸ hm45)
-  let S : Finset (Sym2 V) := {s(p1, p2), s(p4, p5), s(p0, p4), s(p2, p6)}
-  have hM'_eq : symmDiff M S = insert s(p0, p4) (insert s(p2, p6) ((M.erase s(p1, p2)).erase s(p4, p5))) := by
+  let e_del1 := s(P[b - 1]'(by omega), P[b]'(by omega))
+  let e_del2 := s(P[a]'(by omega), P[a + 1]'(by omega))
+  let e_add1 := s(P[0]'(by omega), P[a]'(by omega))
+  let e_add2 := s(P[b]'(by omega), P[P.length - 1]'(by omega))
+  have hm_del1 : e_del1 ∈ M := by
+    have := hP.adj (b - 1) (by omega)
+    have heq : b - 1 + 1 = b := by omega
+    simpa only [heq] using this
+  have hm_del2 : e_del2 ∈ M := hP.adj a (by omega)
+  have hnot_add1 : e_add1 ∉ M := fun h => by
+    have := isPathList_adj_idx hndM hM.1.2 hP (i := 0) (j := a) (by omega) (by omega) h; omega
+  have hnot_add2 : e_add2 ∉ M := fun h => by
+    have := isPathList_adj_idx hndM hM.1.2 hP (i := b) (j := P.length - 1) (by omega) (by omega) h; omega
+  have hne_add : e_add1 ≠ e_add2 := by
+    intro heq
+    rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
+    · exact list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega) h
+    · exact list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega) h
+  have hne_del : e_del1 ≠ e_del2 := by
+    intro heq
+    rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩
+    · exact list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega) h
+    · exact list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega) h
+  have hne_a1d1 : e_add1 ≠ e_del1 := fun h => hnot_add1 (h ▸ hm_del1)
+  have hne_a1d2 : e_add1 ≠ e_del2 := fun h => hnot_add1 (h ▸ hm_del2)
+  have hne_a2d1 : e_add2 ≠ e_del1 := fun h => hnot_add2 (h ▸ hm_del1)
+  have hne_a2d2 : e_add2 ≠ e_del2 := fun h => hnot_add2 (h ▸ hm_del2)
+  let S : Finset (Sym2 V) := {e_del1, e_del2, e_add1, e_add2}
+  have hM'_eq : symmDiff M S = insert e_add1 (insert e_add2 ((M.erase e_del1).erase e_del2)) := by
     ext e
     simp only [S, Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton, Finset.mem_erase]
-    by_cases h1 : e = s(p0, p4)
-    · subst h1; simp [hnot04, hne_04_12, hne_04_45, hne_04_26]
-    · by_cases h2 : e = s(p2, p6)
-      · subst h2; simp [hnot26, hne_26_12, hne_26_45, Ne.symm hne_04_26]
-      · by_cases h3 : e = s(p1, p2)
-        · subst h3; simp [hm12, Ne.symm hne_04_12, Ne.symm hne_26_12, hne_12_45]
-        · by_cases h4 : e = s(p4, p5)
-          · subst h4; simp [hm45, Ne.symm hne_04_45, Ne.symm hne_26_45, Ne.symm hne_12_45]
+    by_cases h1 : e = e_add1
+    · subst h1; simp [hnot_add1, hne_a1d1, hne_a1d2, hne_add]
+    · by_cases h2 : e = e_add2
+      · subst h2; simp [hnot_add2, hne_a2d1, hne_a2d2, Ne.symm hne_add]
+      · by_cases h3 : e = e_del1
+        · subst h3; simp [hm_del1, Ne.symm hne_a1d1, Ne.symm hne_a2d1, hne_del]
+        · by_cases h4 : e = e_del2
+          · subst h4; simp [hm_del2, Ne.symm hne_a1d2, Ne.symm hne_a2d2, Ne.symm hne_del]
           · simp [h1, h2, h3, h4]
-  have hm45' : s(p4, p5) ∈ M.erase s(p1, p2) := Finset.mem_erase.mpr ⟨Ne.symm hne_12_45, hm45⟩
-  have hnot26' : s(p2, p6) ∉ (M.erase s(p1, p2)).erase s(p4, p5) :=
-    fun h => hnot26 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))
-  have hnot04' : s(p0, p4) ∉ insert s(p2, p6) ((M.erase s(p1, p2)).erase s(p4, p5)) := by
+  have hm_del2' : e_del2 ∈ M.erase e_del1 := Finset.mem_erase.mpr ⟨Ne.symm hne_del, hm_del2⟩
+  have hnot_add2' : e_add2 ∉ (M.erase e_del1).erase e_del2 :=
+    fun h => hnot_add2 (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))
+  have hnot_add1' : e_add1 ∉ insert e_add2 ((M.erase e_del1).erase e_del2) := by
     rw [Finset.mem_insert, Finset.mem_erase, Finset.mem_erase]
     rintro (h | ⟨_, _, h⟩)
-    · exact hne_04_26 h
-    · exact hnot04 h
+    · exact hne_add h
+    · exact hnot_add1 h
   have hSG : S ⊆ G.edgeFinset := by
     intro e he
     simp only [S, Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl
-    · exact hM.1.1 hm12
-    · exact hM.1.1 hm45
-    · exact hO.1.1 h04
-    · exact hO.1.1 h26
-  have hdeg0 : deg M p0 = 1 := by rcases hP.deg_first with ⟨h, _⟩ | ⟨_, hd⟩; simp at h; exact hd
-  have hdeg6 : deg M p6 = 1 := by rcases hP.deg_last with ⟨h, _⟩ | ⟨_, hd⟩; simp at h; exact hd
-  have hdeg1 : deg M p1 = 2 := (isPathList_deg_interior hndM hM.1.2 hP (i := 1) (by simp) (by simp)).1
-  have hdeg5 : deg M p5 = 2 := (isPathList_deg_interior hndM hM.1.2 hP (i := 5) (by simp) (by simp)).1
+    · exact hM.1.1 hm_del1
+    · exact hM.1.1 hm_del2
+    · exact hO.1.1 h0a
+    · exact hO.1.1 hblast
+  have hdeg0 : deg M (P[0]'(by omega)) = 1 := by
+    rcases hP.deg_first with ⟨h, _⟩ | ⟨_, hd⟩ <;> omega
+  have hdeglast : deg M (P[P.length - 1]'(by omega)) = 1 := by
+    rcases hP.deg_last with ⟨h, _⟩ | ⟨_, hd⟩ <;> omega
+  have hdeg_bm : deg M (P[b - 1]'(by omega)) = 2 :=
+    (isPathList_deg_interior hndM hM.1.2 hP (i := b - 1) (by omega) (by omega)).1
+  have hdeg_ap : deg M (P[a + 1]'(by omega)) = 2 :=
+    (isPathList_deg_interior hndM hM.1.2 hP (i := a + 1) (by omega) (by omega)).1
   have hdeg_all : ∀ v, deg (symmDiff M S) v ≤ 2 := by
     intro v
-    rw [hM'_eq, deg_insert_of_not_mem hnot04', deg_insert_of_not_mem hnot26']
-    have her2 := deg_erase_of_mem hm45' v
-    have her1 := deg_erase_of_mem hm12 v
+    rw [hM'_eq, deg_insert_of_not_mem hnot_add1', deg_insert_of_not_mem hnot_add2']
+    have her2 := deg_erase_of_mem hm_del2' v
+    have her1 := deg_erase_of_mem hm_del1 v
     have hm := hM.1.2 v
-    by_cases hv0 : v = p0
+    by_cases hv0 : v = P[0]'(by omega)
     · rw [hv0] at her1 her2 ⊢
-      have h1 : p0 ∈ s(p0, p4) := Sym2.mem_mk_left _ _
-      have h2 : p0 ∉ s(p2, p6) := by rw [Sym2.mem_iff]; push Not; exact ⟨h02, h06⟩
+      have h1 : P[0]'(by omega) ∈ e_add1 := Sym2.mem_mk_left _ _
+      have h2 : P[0]'(by omega) ∉ e_add2 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
       simp only [h1, h2, ↓reduceIte]; omega
-    · by_cases hv4 : v = p4
-      · rw [hv4] at her1 her2 hm ⊢
-        have h1 : p4 ∈ s(p0, p4) := Sym2.mem_mk_right _ _
-        have h2 : p4 ∉ s(p2, p6) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h24, h46⟩
-        have h3 : p4 ∈ s(p4, p5) := Sym2.mem_mk_left _ _
+    · by_cases hva : v = P[a]'(by omega)
+      · rw [hva] at her1 her2 hm ⊢
+        have h1 : P[a]'(by omega) ∈ e_add1 := Sym2.mem_mk_right _ _
+        have h2 : P[a]'(by omega) ∉ e_add2 := by
+          rw [Sym2.mem_iff]; push Not
+          exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+                 list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+        have h3 : P[a]'(by omega) ∈ e_del2 := Sym2.mem_mk_left _ _
         simp only [h1, h2, h3, ↓reduceIte] at her2 ⊢; omega
-      · by_cases hv2 : v = p2
-        · rw [hv2] at her1 her2 hm ⊢
-          have h1 : p2 ∉ s(p0, p4) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h02, h24⟩
-          have h2 : p2 ∈ s(p2, p6) := Sym2.mem_mk_left _ _
-          have h3 : p2 ∈ s(p1, p2) := Sym2.mem_mk_right _ _
+      · by_cases hvb : v = P[b]'(by omega)
+        · rw [hvb] at her1 her2 hm ⊢
+          have h1 : P[b]'(by omega) ∉ e_add1 := by
+            rw [Sym2.mem_iff]; push Not
+            exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+                   list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+          have h2 : P[b]'(by omega) ∈ e_add2 := Sym2.mem_mk_left _ _
+          have h3 : P[b]'(by omega) ∈ e_del1 := Sym2.mem_mk_right _ _
           simp only [h1, h2, h3, ↓reduceIte] at her1 ⊢; omega
-        · by_cases hv6 : v = p6
-          · rw [hv6] at her1 her2 ⊢
-            have h1 : p6 ∉ s(p0, p4) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h06, Ne.symm h46⟩
-            have h2 : p6 ∈ s(p2, p6) := Sym2.mem_mk_right _ _
+        · by_cases hvl : v = P[P.length - 1]'(by omega)
+          · rw [hvl] at her1 her2 ⊢
+            have h1 : P[P.length - 1]'(by omega) ∉ e_add1 := by
+              rw [Sym2.mem_iff]; push Not
+              exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+                     list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+            have h2 : P[P.length - 1]'(by omega) ∈ e_add2 := Sym2.mem_mk_right _ _
             simp only [h1, h2, ↓reduceIte]; omega
-          · have h1 : v ∉ s(p0, p4) := by rw [Sym2.mem_iff]; push Not; exact ⟨hv0, hv4⟩
-            have h2 : v ∉ s(p2, p6) := by rw [Sym2.mem_iff]; push Not; exact ⟨hv2, hv6⟩
+          · have h1 : v ∉ e_add1 := by rw [Sym2.mem_iff]; push Not; exact ⟨hv0, hva⟩
+            have h2 : v ∉ e_add2 := by rw [Sym2.mem_iff]; push Not; exact ⟨hvb, hvl⟩
             simp only [h1, h2, ↓reduceIte]; omega
-  -- `P' = [p1, p0, p4, p3, p2, p6, p5]` is a path in `symmDiff M S`!
-  let P' : List V := [p1, p0, p4, p3, p2, p6, p5]
+  -- `P' = (P.take b).reverse ++ ((P.drop b).take (a + 1 - b)).reverse ++ (P.drop (a + 1)).reverse`
+  let L1 : List V := (P.take b).reverse
+  let L2 : List V := ((P.drop b).take (a + 1 - b)).reverse
+  let L3 : List V := (P.drop (a + 1)).reverse
+  let P' : List V := (L1 ++ L2) ++ L3
+  have hL1_len : L1.length = b := by simp [L1, List.length_take]; omega
+  have hL2_len : L2.length = a + 1 - b := by simp [L2, List.length_take, List.length_drop]; omega
+  have hL3_len : L3.length = P.length - (a + 1) := by simp [L3, List.length_drop]
+  have hP'_len : P'.length = P.length := by simp [P', hL1_len, hL2_len, hL3_len]; omega
+  have hP'_perm : P'.Perm P := by
+    have h1 : L1.Perm (P.take b) := List.reverse_perm _
+    have h2 : L2.Perm ((P.drop b).take (a + 1 - b)) := List.reverse_perm _
+    have h3 : L3.Perm (P.drop (a + 1)) := List.reverse_perm _
+    have h23 : (L2 ++ L3).Perm (P.drop b) := by
+      have hdrop : (P.drop b).drop (a + 1 - b) = P.drop (a + 1) := by
+        rw [List.drop_drop]; congr 1; omega
+      have hperm := List.Perm.append h2 h3
+      rw [← hdrop, List.take_append_drop] at hperm
+      exact hperm
+    have h123 : (L1 ++ (L2 ++ L3)).Perm P := by
+      have hperm := List.Perm.append h1 h23
+      rwa [List.take_append_drop] at hperm
+    simpa [P', List.append_assoc] using h123
+  have hP'_nd : P'.Nodup := hP'_perm.nodup_iff.mpr hP.nodup
+  have hP'_get : ∀ i (hi : i < P.length),
+      P'[i]'(by omega) =
+        if h1 : i < b then P[b - 1 - i]'(by omega)
+        else if h2 : i < a + 1 then P[a + b - i]'(by omega)
+        else P[P.length + a - i]'(by omega) := by
+    intro i hi
+    split_ifs with h1 h2
+    · rw [List.getElem_append_left (by simp [hL1_len, hL2_len]; omega : i < (L1 ++ L2).length)]
+      rw [List.getElem_append_left (by omega : i < L1.length)]
+      simp only [L1, List.getElem_reverse, List.getElem_take]
+      congr 1; simp [List.length_take]; omega
+    · rw [List.getElem_append_left (by simp [hL1_len, hL2_len]; omega : i < (L1 ++ L2).length)]
+      rw [List.getElem_append_right (by omega : L1.length ≤ i)]
+      simp only [L2, List.getElem_reverse, List.getElem_take, List.getElem_drop]
+      congr 1; simp [hL1_len, List.length_take, List.length_drop]; omega
+    · rw [List.getElem_append_right (by simp [hL1_len, hL2_len]; omega : (L1 ++ L2).length ≤ i)]
+      simp only [L3, List.getElem_reverse, List.getElem_drop]
+      congr 1; simp [hL1_len, hL2_len, List.length_drop]; omega
   have hP'_path : IsPathList (symmDiff M S) P' := by
-    refine ⟨by simp [P'], ?_, ?_, ?_, ?_⟩
-    · simp only [P', List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-        List.nodup_nil, not_false_eq_true, and_true]
-      exact ⟨⟨Ne.symm h01, h14, h13, h12, h16, h15⟩, ⟨h04ne, h03, h02, h06, h05⟩,
-             ⟨Ne.symm h34, Ne.symm h24, h46, h45⟩, ⟨Ne.symm h23, h36, h35⟩,
-             ⟨h26ne, h25⟩, Ne.symm h56⟩
+    refine ⟨List.ne_nil_of_length_pos (by omega), hP'_nd, ?_, ?_, ?_⟩
     · intro i hi
-      simp only [P', List.length_cons, List.length_nil] at hi
+      have hi1 : i + 1 < P.length := by omega
+      rw [hP'_get i (by omega), hP'_get (i + 1) hi1]
       rw [hM'_eq, Finset.mem_insert, Finset.mem_insert, Finset.mem_erase, Finset.mem_erase]
-      match i with
-      | 0 =>
+      by_cases h1 : i + 1 < b
+      · have h0 : i < b := by omega
+        simp only [h0, h1, ↓reduceDIte]
         right; right
-        refine ⟨?_, ?_, by rw [Sym2.eq_swap]; exact hm01⟩
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩; exact h14 h; exact h15 h
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩; exact h02 h; exact h12 h
-      | 1 => left; rfl
-      | 2 =>
-        right; right
-        refine ⟨?_, ?_, by rw [Sym2.eq_swap]; exact hm34⟩
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩; exact h35 h; exact h45 h
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩; exact h14 h.symm; exact h24 h.symm
-      | 3 =>
-        right; right
-        refine ⟨?_, ?_, by rw [Sym2.eq_swap]; exact hm23⟩
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩; exact h34 h; exact h35 h
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩; exact h13 h.symm; exact h23 h.symm
-      | 4 => right; left; rfl
-      | 5 =>
-        right; right
-        refine ⟨?_, ?_, by rw [Sym2.eq_swap]; exact hm56⟩
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩; exact h46 h.symm; exact h56 h.symm
-        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩; exact h16 h.symm; exact h26ne h.symm
+        refine ⟨?_, ?_, ?_⟩
+        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨ha, _⟩ | ⟨_, hb⟩
+          · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+          · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+        · intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, hb⟩ | ⟨ha, _⟩
+          · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+          · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+        · have := hP.adj (b - 1 - (i + 1)) (by omega)
+          have heq : b - 1 - (i + 1) + 1 = b - 1 - i := by omega
+          simp only [heq] at this; rwa [Sym2.eq_swap]
+      · by_cases h0 : i < b
+        · -- `i = b - 1`: connects `P[0]` to `P[a]` (`e_add1`)!
+          have h1a : i + 1 < a + 1 := by omega
+          simp only [h0, h1, h1a, ↓reduceDIte]
+          left
+          have hsub0 : b - 1 - i = 0 := by omega
+          have hsuba : a + b - (i + 1) = a := by omega
+          simp only [hsub0, hsuba, e_add1]
+        · by_cases h2 : i + 1 < a + 1
+          · have h20 : i < a + 1 := by omega
+            simp only [h0, h1, h2, h20, ↓reduceDIte]
+            right; right
+            refine ⟨?_, ?_, ?_⟩
+            · intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, hb⟩ | ⟨ha, _⟩
+              · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+              · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+            · intro heq; rcases Sym2.eq_iff.mp heq with ⟨ha, _⟩ | ⟨_, hb⟩
+              · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+              · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+            · have := hP.adj (a + b - (i + 1)) (by omega)
+              have heq : a + b - (i + 1) + 1 = a + b - i := by omega
+              simp only [heq] at this; rwa [Sym2.eq_swap]
+          · by_cases h20 : i < a + 1
+            · -- `i = a`: connects `P[b]` to `P[P.length - 1]` (`e_add2`)!
+              simp only [h0, h1, h2, h20, ↓reduceDIte]
+              right; left
+              have hsubb : a + b - i = b := by omega
+              have hsubl : P.length + a - (i + 1) = P.length - 1 := by omega
+              simp only [hsubb, hsubl, e_add2]
+            · -- `i ≥ a + 1`
+              simp only [h0, h1, h2, h20, ↓reduceDIte]
+              right; right
+              refine ⟨?_, ?_, ?_⟩
+              · intro heq; rcases Sym2.eq_iff.mp heq with ⟨ha, _⟩ | ⟨_, hb⟩
+                · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+                · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+              · intro heq; rcases Sym2.eq_iff.mp heq with ⟨ha, _⟩ | ⟨_, hb⟩
+                · have := (List.Nodup.getElem_inj_iff hP.nodup).mp ha; omega
+                · have := (List.Nodup.getElem_inj_iff hP.nodup).mp hb; omega
+              · have := hP.adj (P.length + a - (i + 1)) (by omega)
+                have heq : P.length + a - (i + 1) + 1 = P.length + a - i := by omega
+                simp only [heq] at this; rwa [Sym2.eq_swap]
     · right
-      refine ⟨by simp [P'], ?_⟩
-      simp only [P', List.getElem_cons_zero]
-      rw [hM'_eq, deg_insert_of_not_mem hnot04', deg_insert_of_not_mem hnot26']
-      have her2 := deg_erase_of_mem hm45' p1
-      have her1 := deg_erase_of_mem hm12 p1
-      have h1 : p1 ∉ s(p0, p4) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h01, h14⟩
-      have h2 : p1 ∉ s(p2, p6) := by rw [Sym2.mem_iff]; push Not; exact ⟨h12, h16⟩
-      have h3 : p1 ∉ s(p4, p5) := by rw [Sym2.mem_iff]; push Not; exact ⟨h14, h15⟩
-      have h4 : p1 ∈ s(p1, p2) := Sym2.mem_mk_left _ _
+      refine ⟨by omega, ?_⟩
+      have hfirst : P'[0]'(by omega) = P[b - 1]'(by omega) := by
+        rw [hP'_get 0 (by omega), dite_eq_left (by omega : 0 < b)]; congr 1
+      rw [hfirst, hM'_eq, deg_insert_of_not_mem hnot_add1', deg_insert_of_not_mem hnot_add2']
+      have her2 := deg_erase_of_mem hm_del2' (P[b - 1]'(by omega))
+      have her1 := deg_erase_of_mem hm_del1 (P[b - 1]'(by omega))
+      have h1 : P[b - 1]'(by omega) ∉ e_add1 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+      have h2 : P[b - 1]'(by omega) ∉ e_add2 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+      have h3 : P[b - 1]'(by omega) ∉ e_del2 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+      have h4 : P[b - 1]'(by omega) ∈ e_del1 := Sym2.mem_mk_left _ _
       simp only [h1, h2, h3, h4, ↓reduceIte] at her1 her2 ⊢
       omega
     · right
-      refine ⟨by simp [P'], ?_⟩
-      have hlast : P'[P'.length - 1]'(by simp [P']) = p5 := rfl
-      rw [hlast, hM'_eq, deg_insert_of_not_mem hnot04', deg_insert_of_not_mem hnot26']
-      have her2 := deg_erase_of_mem hm45' p5
-      have her1 := deg_erase_of_mem hm12 p5
-      have h1 : p5 ∉ s(p0, p4) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h05, Ne.symm h45⟩
-      have h2 : p5 ∉ s(p2, p6) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h25, h56⟩
-      have h3 : p5 ∈ s(p4, p5) := Sym2.mem_mk_right _ _
-      have h4 : p5 ∉ s(p1, p2) := by rw [Sym2.mem_iff]; push Not; exact ⟨Ne.symm h15, Ne.symm h25⟩
+      refine ⟨by omega, ?_⟩
+      have hlast : P'[P'.length - 1]'(by omega) = P[a + 1]'(by omega) := by
+        rw [hP'_get (P'.length - 1) (by omega),
+            dite_eq_right (by omega : ¬ P'.length - 1 < b),
+            dite_eq_right (by omega : ¬ P'.length - 1 < a + 1)]
+        congr 1; omega
+      rw [hlast, hM'_eq, deg_insert_of_not_mem hnot_add1', deg_insert_of_not_mem hnot_add2']
+      have her2 := deg_erase_of_mem hm_del2' (P[a + 1]'(by omega))
+      have her1 := deg_erase_of_mem hm_del1 (P[a + 1]'(by omega))
+      have h1 : P[a + 1]'(by omega) ∉ e_add1 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+      have h2 : P[a + 1]'(by omega) ∉ e_add2 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
+      have h3 : P[a + 1]'(by omega) ∈ e_del2 := Sym2.mem_mk_right _ _
+      have h4 : P[a + 1]'(by omega) ∉ e_del1 := by
+        rw [Sym2.mem_iff]; push Not
+        exact ⟨list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega),
+               list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)⟩
       simp only [h1, h2, h3, h4, ↓reduceIte] at her1 her2 ⊢
       omega
   refine ⟨S, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro e he
     simp only [S, Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl
-    · exact Finset.mem_union_left _ hm12
-    · exact Finset.mem_union_left _ hm45
-    · exact Finset.mem_union_right _ h04
-    · exact Finset.mem_union_right _ h26
-  · calc S.card ≤ ({s(p4, p5), s(p0, p4), s(p2, p6)} : Finset (Sym2 V)).card + 1 := Finset.card_insert_le _ _
-      _ ≤ (({s(p0, p4), s(p2, p6)} : Finset (Sym2 V)).card + 1) + 1 := Nat.add_le_add_right (Finset.card_insert_le _ _) 1
-      _ ≤ ((({s(p2, p6)} : Finset (Sym2 V)).card + 1) + 1) + 1 :=
+    · exact Finset.mem_union_left _ hm_del1
+    · exact Finset.mem_union_left _ hm_del2
+    · exact Finset.mem_union_right _ h0a
+    · exact Finset.mem_union_right _ hblast
+  · calc S.card ≤ ({e_del2, e_add1, e_add2} : Finset (Sym2 V)).card + 1 := Finset.card_insert_le _ _
+      _ ≤ (({e_add1, e_add2} : Finset (Sym2 V)).card + 1) + 1 := Nat.add_le_add_right (Finset.card_insert_le _ _) 1
+      _ ≤ ((({e_add2} : Finset (Sym2 V)).card + 1) + 1) + 1 :=
           Nat.add_le_add_right (Nat.add_le_add_right (Finset.card_insert_le _ _) 1) 1
       _ = 4 := by simp
-  · -- All endpoints `{p0, p1, p2, p4, p5, p6}` are in `ball (M ∪ O) p0 3`!
-    have hb0 : p0 ∈ ball (M ∪ O) p0 0 := mem_ball_self _ p0 0
-    have hb1 : p1 ∈ ball (M ∪ O) p0 1 := mem_ball_succ_of_adj hndH hb0 (Finset.mem_union_left _ hm01)
-    have hb4 : p4 ∈ ball (M ∪ O) p0 1 := mem_ball_succ_of_adj hndH hb0 (Finset.mem_union_right _ h04)
-    have hb2 : p2 ∈ ball (M ∪ O) p0 2 := mem_ball_succ_of_adj hndH hb1 (Finset.mem_union_left _ hm12)
-    have hb5 : p5 ∈ ball (M ∪ O) p0 2 := mem_ball_succ_of_adj hndH hb4 (Finset.mem_union_left _ hm45)
-    have hb6 : p6 ∈ ball (M ∪ O) p0 3 := mem_ball_succ_of_adj hndH hb5 (Finset.mem_union_left _ hm56)
+  · -- All endpoints `{P[0], P[b - 1], P[b], P[a], P[a + 1], P[P.length - 1]}` are in `ball (M ∪ O) P[0] 4`!
+    have hfwd : ∀ k (hk : k < P.length), P[k]'hk ∈ ball (M ∪ O) (P[0]'(by omega)) k := by
+      intro k
+      induction k with
+      | zero => intro _; exact mem_ball_self _ _ 0
+      | succ k ih =>
+        intro hk
+        exact mem_ball_succ_of_adj hndH (ih (by omega)) (Finset.mem_union_left _ (hP.adj k hk))
+    have hb0 : P[0]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 4 :=
+      ball_mono _ _ (by omega) (mem_ball_self _ _ 0)
+    have hbbm : P[b - 1]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 4 :=
+      ball_mono _ _ (by omega) (hfwd (b - 1) (by omega))
+    have hbb : P[b]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 4 :=
+      ball_mono _ _ (by omega) (hfwd b (by omega))
+    have hba1 : P[a]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 1 :=
+      mem_ball_succ_of_adj hndH (mem_ball_self _ _ 0) (Finset.mem_union_right _ h0a)
+    have hba4 : P[a]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 4 :=
+      ball_mono _ _ (by omega) hba1
+    have hbap : P[a + 1]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 4 :=
+      ball_mono _ _ (by omega)
+        (mem_ball_succ_of_adj hndH hba1 (Finset.mem_union_left _ (hP.adj a (by omega))))
+    have hblast_ball : P[P.length - 1]'(by omega) ∈ ball (M ∪ O) (P[0]'(by omega)) 4 := by
+      by_cases hb3 : b ≤ 3
+      · exact ball_mono _ _ (by omega)
+          (mem_ball_succ_of_adj hndH (hfwd b (by omega)) (Finset.mem_union_right _ hblast))
+      · -- `b = 4`, so `a ≥ 5` and `P.length - 1 - a ≤ 3`; walk from `P[a]` (dist 1) to `P[P.length - 1]`!
+        have hfrom_a : ∀ d (hd : a + d < P.length),
+            P[a + d]'hd ∈ ball (M ∪ O) (P[0]'(by omega)) (1 + d) := by
+          intro d
+          induction d with
+          | zero => intro _; simpa using hba1
+          | succ d ih =>
+            intro hd
+            have hadj : s(P[a + d]'(by omega), P[a + (d + 1)]'hd) ∈ M := by
+              have := hP.adj (a + d) (by omega)
+              have heq : a + d + 1 = a + (d + 1) := by omega
+              simpa only [heq] using this
+            have hstep := mem_ball_succ_of_adj hndH (ih (by omega)) (Finset.mem_union_left _ hadj)
+            have heq : 1 + d + 1 = 1 + (d + 1) := by omega
+            rwa [heq] at hstep
+        have h1 := hfrom_a (P.length - 1 - a) (by omega)
+        have hidx : a + (P.length - 1 - a) = P.length - 1 := by omega
+        simp only [hidx] at h1
+        exact ball_mono _ _ (by omega) h1
     intro e he v hv
     simp only [S, Finset.mem_insert, Finset.mem_singleton] at he
-    rcases he with rfl | rfl | rfl | rfl <;> rw [Sym2.mem_iff] at hv <;> rcases hv with hv | hv <;> rw [hv]
-    · exact ball_mono _ _ (by omega) hb1
-    · exact ball_mono _ _ (by omega) hb2
-    · exact ball_mono _ _ (by omega) hb4
-    · exact ball_mono _ _ (by omega) hb5
-    · exact ball_mono _ _ (by omega) hb0
-    · exact ball_mono _ _ (by omega) hb4
-    · exact ball_mono _ _ (by omega) hb2
-    · exact hb6
-  · apply local_modify_isCFree hM hSG (C := ([p0, p1, p2, p3, p4, p5, p6] : List V).toFinset)
+    rcases he with rfl | rfl | rfl | rfl <;> rw [Sym2.mem_iff] at hv <;> rcases hv with rfl | rfl
+    · exact hbbm
+    · exact hbb
+    · exact hba4
+    · exact hbap
+    · exact hb0
+    · exact hba4
+    · exact hbb
+    · exact hblast_ball
+  · apply local_modify_isCFree hM hSG (C := P.toFinset)
       (fun u hu w huw => List.mem_toFinset.mpr (isPathList_closed hndM hM.1.2 hP (List.mem_toFinset.mp hu) huw))
       (fun e he v hv => by
         simp only [S, Finset.mem_insert, Finset.mem_singleton] at he
-        rw [List.mem_toFinset]
         rcases he with rfl | rfl | rfl | rfl <;> rw [Sym2.mem_iff] at hv <;>
-          rcases hv with rfl | rfl <;> simp)
+          rcases hv with rfl | rfl <;> exact List.mem_toFinset.mpr (List.getElem_mem _))
       (fun v _ => hdeg_all v)
     intro v hv p hp _ _
-    have hvP' : v ∈ P' := by
-      simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hv
-      simp only [P', List.mem_cons, List.not_mem_nil, or_false]
-      tauto
+    have hvP' : v ∈ P' := hP'_perm.mem_iff.mpr (List.mem_toFinset.mp hv)
     have hM'G : symmDiff M S ⊆ G.edgeFinset := symmDiff_subset_of_subset hM.1.1 hSG
     exact pathList_no_cycle (noDiag_of_subset_edgeFinset hM'G) hdeg_all hP'_path hvP' p hp
-  · rw [hM'_eq, Finset.card_insert_of_notMem hnot04', Finset.card_insert_of_notMem hnot26',
-        Finset.card_erase_add_one hm45', Finset.card_erase_add_one hm12]
-  · have h_eq : symmDiff M S ∩ O = insert s(p0, p4) (insert s(p2, p6) (M ∩ O)) := by
+  · rw [hM'_eq, Finset.card_insert_of_notMem hnot_add1', Finset.card_insert_of_notMem hnot_add2',
+        Finset.card_erase_add_one hm_del2', Finset.card_erase_add_one hm_del1]
+  · have h_eq : symmDiff M S ∩ O = insert e_add1 (insert e_add2 (M ∩ O)) := by
       rw [hM'_eq]
       ext e
       simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_erase]
@@ -1539,27 +1727,27 @@ lemma op4_p7_double_swap {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
         · exact Or.inr (Or.inl rfl)
         · exact Or.inr (Or.inr ⟨hm, ho⟩)
       · rintro (rfl | rfl | ⟨hm, ho⟩)
-        · exact ⟨Or.inl rfl, h04⟩
-        · exact ⟨Or.inr (Or.inl rfl), h26⟩
-        · exact ⟨Or.inr (Or.inr ⟨fun h => h45_notO (h ▸ ho), fun h => h12_notO (h ▸ ho), hm⟩), ho⟩
-    have hnot26_MO : s(p2, p6) ∉ M ∩ O := fun h => hnot26 (Finset.mem_inter.mp h).1
-    have hnot04_MO : s(p0, p4) ∉ insert s(p2, p6) (M ∩ O) := by
+        · exact ⟨Or.inl rfl, h0a⟩
+        · exact ⟨Or.inr (Or.inl rfl), hblast⟩
+        · exact ⟨Or.inr (Or.inr ⟨fun h => ha_notO (by rw [h] at ho; exact ho), fun h => hb_notO (by rw [h] at ho; exact ho), hm⟩), ho⟩
+    have hnot2_MO : e_add2 ∉ M ∩ O := fun h => hnot_add2 (Finset.mem_inter.mp h).1
+    have hnot1_MO : e_add1 ∉ insert e_add2 (M ∩ O) := by
       rw [Finset.mem_insert, Finset.mem_inter]
       rintro (h | ⟨h, _⟩)
-      · exact hne_04_26 h
-      · exact hnot04 h
-    rw [h_eq, Finset.card_insert_of_notMem hnot04_MO, Finset.card_insert_of_notMem hnot26_MO]
+      · exact hne_add h
+      · exact hnot_add1 h
+    rw [h_eq, Finset.card_insert_of_notMem hnot1_MO, Finset.card_insert_of_notMem hnot2_MO]
     omega
 
 /-! ### Endpoint Stuck Structure & Component Dichotomy Lemma -/
 
-/-- If `P` is a path of length `2 ≤ P.length ≤ 7`, no `ImprovingSwap` exists, and `P[0]` has no
+/-- If `P` is a path of length `2 ≤ P.length ≤ 9`, no `ImprovingSwap` exists, and `P[0]` has no
 `GoodExchange`, then every `O`-neighbor `w` of `P[0]` other than `P[1]` must be `P[j]` with
 `2 ≤ j ≤ P.length - 2`, `Even j`, `s(P[j - 1], P[j]) ∈ O`, and `s(P[j], P[j + 1]) ∉ O`. -/
 lemma endpoint_stuck_structure {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
     (hno_imp : ¬ ∃ S, ImprovingSwap L G M O S)
-    {P : List V} (hP : IsPathList M P) (h2 : 2 ≤ P.length) (h7 : P.length ≤ 7)
+    {P : List V} (hP : IsPathList M P) (h2 : 2 ≤ P.length) (h9 : P.length ≤ 9)
     (hno_good : ¬ HasGoodExchange L G M O (P[0]'(by omega)))
     {w : V} (hwO : s(P[0]'(by omega), w) ∈ O) (hw_ne1 : w ≠ P[1]'(by omega)) :
     ∃ j, ∃ hj : j + 1 < P.length, 2 ≤ j ∧ Even j ∧ w = P[j]'(by omega) ∧
@@ -1595,7 +1783,7 @@ lemma endpoint_stuck_structure {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj
     rcases Nat.even_or_odd P.length with heven | hodd
     · exact hno_imp ⟨{s(P[0]'(by omega), P[P.length - 1]'(by omega))},
         op1_close_path hM hO hP (by omega) heO hnotM (Or.inl heven)⟩
-    · exact hno_good (op2d_short_odd_path hM hO hP (by omega) h7 hodd heO hnotM)
+    · exact hno_good (op2d_short_odd_path hM hO hP (by omega) h9 hodd heO hnotM)
   -- `s(P[j - 1], P[j]) ∈ O` (otherwise Op 2b fires!).
   have hprev_O : s(P[j - 1]'(by omega), P[j]'hj_lt) ∈ O := by
     by_contra hnot
@@ -1630,16 +1818,72 @@ lemma exists_two_neighbors_of_deg_eq_two {O : Finset (Sym2 V)} (hO : NoDiag O) {
   have hb : b ∈ neighbors O v := by rw [heq]; simp
   exact ⟨a, b, hab, (mem_neighbors_iff hO).mp ha, (mem_neighbors_iff hO).mp hb⟩
 
+/-- Helper for `6 ≤ Q.length ≤ 9`: if `Q[0]` has `deg O = 2` and no `GoodExchange`, then its two
+`O`-neighbors are `Q[i1], Q[i2]` with `1 ≤ i1 < i2`, `4 ≤ i2`, `i2 + 1 < Q.length`, `Even i2`,
+`s(Q[i2 - 1], Q[i2]) ∈ O`, `s(Q[i2], Q[i2 + 1]) ∉ O`, and `i1 = 1 ∨ (2 ≤ i1 ∧ Even i1)`. -/
+lemma endpoint_deg2_indices {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
+    {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
+    (hno_imp : ¬ ∃ S, ImprovingSwap L G M O S)
+    {Q : List V} (hQ : IsPathList M Q) (h6 : 6 ≤ Q.length) (h9 : Q.length ≤ 9)
+    (hng : ¬ HasGoodExchange L G M O (Q[0]'(by omega)))
+    (hd2 : deg O (Q[0]'(by omega)) = 2) :
+    ∃ i1 i2, ∃ (h1 : i1 < Q.length) (h2 : i2 + 1 < Q.length),
+      1 ≤ i1 ∧ i1 < i2 ∧ 4 ≤ i2 ∧ Even i2 ∧
+      (i1 = 1 ∨ (2 ≤ i1 ∧ Even i1)) ∧
+      s(Q[0]'(by omega), Q[i1]'h1) ∈ O ∧
+      s(Q[0]'(by omega), Q[i2]'(by omega)) ∈ O ∧
+      s(Q[i2 - 1]'(by omega), Q[i2]'(by omega)) ∈ O ∧
+      s(Q[i2]'(by omega), Q[i2 + 1]'h2) ∉ O := by
+  have hndO : NoDiag O := noDiag_of_subset_edgeFinset hO.1.1
+  obtain ⟨u, v, huv, huO, hvO⟩ := exists_two_neighbors_of_deg_eq_two hndO hd2
+  by_cases hu1 : u = Q[1]'(by omega)
+  · have hv1 : v ≠ Q[1]'(by omega) := fun h => huv (hu1.trans h.symm)
+    obtain ⟨j, hj_lt, hj2, hj_ev, rfl, hprev, hnext⟩ :=
+      endpoint_stuck_structure hM hO hno_imp hQ (by omega) h9 hng hvO hv1
+    have hj_ne2 : j ≠ 2 := by
+      intro hj2eq; subst hj2eq
+      exact triangle_contradiction hO
+        (list_getElem_ne_of_nodup hQ.nodup (i := 0) (j := 1) (by omega) (by omega) (by omega))
+        (list_getElem_ne_of_nodup hQ.nodup (i := 0) (j := 2) (by omega) (by omega) (by omega))
+        (list_getElem_ne_of_nodup hQ.nodup (i := 1) (j := 2) (by omega) (by omega) (by omega))
+        (hu1 ▸ huO) hprev hvO
+    have hj4 : 4 ≤ j := by obtain ⟨k, hk⟩ := hj_ev; omega
+    exact ⟨1, j, by omega, hj_lt, le_refl 1, by omega, hj4, hj_ev, Or.inl rfl, hu1 ▸ huO, hvO, hprev, hnext⟩
+  · by_cases hv1 : v = Q[1]'(by omega)
+    · obtain ⟨j, hj_lt, hj2, hj_ev, rfl, hprev, hnext⟩ :=
+        endpoint_stuck_structure hM hO hno_imp hQ (by omega) h9 hng huO hu1
+      have hj_ne2 : j ≠ 2 := by
+        intro hj2eq; subst hj2eq
+        exact triangle_contradiction hO
+          (list_getElem_ne_of_nodup hQ.nodup (i := 0) (j := 1) (by omega) (by omega) (by omega))
+          (list_getElem_ne_of_nodup hQ.nodup (i := 0) (j := 2) (by omega) (by omega) (by omega))
+          (list_getElem_ne_of_nodup hQ.nodup (i := 1) (j := 2) (by omega) (by omega) (by omega))
+          (hv1 ▸ hvO) hprev huO
+      have hj4 : 4 ≤ j := by obtain ⟨k, hk⟩ := hj_ev; omega
+      exact ⟨1, j, by omega, hj_lt, le_refl 1, by omega, hj4, hj_ev, Or.inl rfl, hv1 ▸ hvO, huO, hprev, hnext⟩
+    · obtain ⟨ju, hju_lt, hju2, hju_ev, rfl, hprev_u, hnext_u⟩ :=
+        endpoint_stuck_structure hM hO hno_imp hQ (by omega) h9 hng huO hu1
+      obtain ⟨jv, hjv_lt, hjv2, hjv_ev, rfl, hprev_v, hnext_v⟩ :=
+        endpoint_stuck_structure hM hO hno_imp hQ (by omega) h9 hng hvO hv1
+      have hne_idx : ju ≠ jv := fun h => huv (by simp [h])
+      by_cases hlt : ju < jv
+      · have hjv4 : 4 ≤ jv := by obtain ⟨k1, hk1⟩ := hju_ev; obtain ⟨k2, hk2⟩ := hjv_ev; omega
+        exact ⟨ju, jv, by omega, hjv_lt, by omega, hlt, hjv4, hjv_ev, Or.inr ⟨hju2, hju_ev⟩,
+          huO, hvO, hprev_v, hnext_v⟩
+      · have hju4 : 4 ≤ ju := by obtain ⟨k1, hk1⟩ := hju_ev; obtain ⟨k2, hk2⟩ := hjv_ev; omega
+        exact ⟨jv, ju, by omega, hju_lt, by omega, by omega, hju4, hju_ev, Or.inr ⟨hjv2, hjv_ev⟩,
+          hvO, huO, hprev_u, hnext_u⟩
+
 /-- **Component Dichotomy Lemma**: For any connected component `C` (path or cycle) of a `C`-free
 2-matching `M` (assuming no `ImprovingSwap` exists),
-`7 * ∑ v ∈ C.toFinset, deg O v ≤ 8 * ∑ v ∈ C.toFinset, deg M v + 14 * (C.toFinset.filter (HasGoodExchange L G M O)).card`. -/
+`9 * ∑ v ∈ C.toFinset, deg O v ≤ 10 * ∑ v ∈ C.toFinset, deg M v + 18 * (C.toFinset.filter (HasGoodExchange L G M O)).card`. -/
 theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
     (hno_imp : ¬ ∃ S, ImprovingSwap L G M O S)
     {C : List V} (hcomp : IsPathList M C ∨ IsCycleList M C) :
-    7 * ∑ v ∈ C.toFinset, deg O v ≤
-      8 * ∑ v ∈ C.toFinset, deg M v +
-      14 * (C.toFinset.filter (fun u => HasGoodExchange L G M O u)).card := by
+    9 * ∑ v ∈ C.toFinset, deg O v ≤
+      10 * ∑ v ∈ C.toFinset, deg M v +
+      18 * (C.toFinset.filter (fun u => HasGoodExchange L G M O u)).card := by
   classical
   have hndM : NoDiag M := noDiag_of_subset_edgeFinset hM.1.1
   have hndO : NoDiag O := noDiag_of_subset_edgeFinset hO.1.1
@@ -1655,7 +1899,7 @@ theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
           _ = 2 * C.length := by rw [List.toFinset_card_of_nodup hP.nodup, mul_comm]
       have h2 := isPathList_sum_deg hndM hM.1.2 hP
       omega
-    -- If ANY vertex in `C` has a `GoodExchange`, `14 * card ≥ 14`, done immediately!
+    -- If ANY vertex in `C` has a `GoodExchange`, `18 * card ≥ 18`, done immediately!
     by_cases hgood : ∃ u ∈ C.toFinset, HasGoodExchange L G M O u
     · obtain ⟨u, huC, huG⟩ := hgood
       have hcard1 : 1 ≤ (C.toFinset.filter (fun u => HasGoodExchange L G M O u)).card :=
@@ -1663,11 +1907,11 @@ theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
       omega
     · push Not at hgood
       -- No vertex in `C` has a `GoodExchange`.
-      -- If `C.length ≥ 8`, `∑ deg M = 2 * (C.length - 1) ≥ 14`, done immediately!
-      by_cases hbig : 8 ≤ C.length
+      -- If `C.length ≥ 10`, `∑ deg M = 2 * (C.length - 1) ≥ 18`, done immediately!
+      by_cases hbig : 10 ≤ C.length
       · have h2 := isPathList_sum_deg hndM hM.1.2 hP
         omega
-      · -- Now `1 ≤ C.length ≤ 7`!
+      · -- Now `1 ≤ C.length ≤ 9`!
         have hsumM := isPathList_sum_deg hndM hM.1.2 hP
         -- Helper: if `deg O C[0] ≤ 1` or `deg O C[C.length - 1] ≤ 1` (for `C.length ≥ 2`),
         -- then `∑_{v ∈ C} deg O v ≤ ∑_{v ∈ C} deg M v + 1`!
@@ -1740,14 +1984,13 @@ theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
             rw [hf, Finset.card_pair]
             intro heq; have := congrArg Fin.val heq; dsimp at this; omega
           omega
-        -- Helper: for `2 ≤ C.length ≤ 5`, NO endpoint of `C` can have `deg O = 2`!
+        -- Helper: for `2 ≤ Q.length ≤ 5`, NO endpoint of `Q` can have `deg O = 2`!
         have hno_deg2_le5 : ∀ (Q : List V), IsPathList M Q → (hQ2 : 2 ≤ Q.length) → Q.length ≤ 5 →
             (¬ HasGoodExchange L G M O (Q[0]'(by omega))) → deg O (Q[0]'(by omega)) ≤ 1 := by
           intro Q hQ hQ2 hQ5 hng
           by_contra hgt
           have hd2 : deg O (Q[0]'(by omega)) = 2 := by have := hO.1.2 (Q[0]'(by omega)); omega
           obtain ⟨a, b, hab, haO, hbO⟩ := exists_two_neighbors_of_deg_eq_two hndO hd2
-          -- At least one of `a, b` is not `Q[1]`, and if BOTH are not `Q[1]`, both must be `Q[2]`, contradicting `a ≠ b`!
           have h_only2 : ∀ w, s(Q[0]'(by omega), w) ∈ O → w ≠ Q[1]'(by omega) →
               ∃ h3 : 3 ≤ Q.length, w = Q[2]'(by omega) ∧ s(Q[1]'(by omega), Q[2]'(by omega)) ∈ O := by
             intro w hwO hw1
@@ -1775,9 +2018,10 @@ theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
             · obtain ⟨_, ha2, _⟩ := h_only2 a haO ha1
               obtain ⟨_, hb2, _⟩ := h_only2 b hbO hb1
               exact hab (ha2.trans hb2.symm)
-        -- Dispatch by `C.length ∈ {1, 2, 3, 4, 5, 6, 7}`!
-        have hlen_cases : C.length = 1 ∨ (2 ≤ C.length ∧ C.length ≤ 5) ∨ C.length = 6 ∨ C.length = 7 := by omega
-        rcases hlen_cases with h1 | ⟨h2, h5⟩ | h6 | h7
+        -- Dispatch by `C.length = 1`, `2 ≤ C.length ≤ 5`, or `6 ≤ C.length ≤ 9`!
+        have hlen_cases : C.length = 1 ∨ (2 ≤ C.length ∧ C.length ≤ 5) ∨
+            (6 ≤ C.length ∧ C.length ≤ 9) := by omega
+        rcases hlen_cases with h1 | ⟨h2, h5⟩ | ⟨h6, h9⟩
         · -- `P_1`: isolated vertex `v = C[0]` must have `deg O v = 0`!
           have hd0 : deg M (C[0]'hlen_pos) = 0 := by
             rcases hP.deg_first with ⟨_, hd⟩ | ⟨hge, _⟩ <;> omega
@@ -1820,190 +2064,155 @@ theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
           rw [hrev0] at hlast
           have h0 := hsum_le_add0 h2 hfirst hlast
           omega
-        · -- `P_6`: show `deg O p0 ≤ 1 ∨ deg O p5 ≤ 1` (so `∑ deg O ≤ ∑ deg M + 1`, and `7 * 1 ≤ 2 * 5`)!
+        · -- `P_6..P_9`: unified proof that `deg O C[0] ≤ 1 ∨ deg O C[n - 1] ≤ 1`
+          -- (so `∑ deg O ≤ ∑ deg M + 1`, and `9 * 1 ≤ 10 ≤ 2 * (C.length - 1)`!).
           have hnot_both : deg O (C[0]'hlen_pos) ≤ 1 ∨ deg O (C[C.length - 1]'(by omega)) ≤ 1 := by
             by_contra hboth
             push Not at hboth
-            rcases C with _ | ⟨p0, _ | ⟨p1, _ | ⟨p2, _ | ⟨p3, _ | ⟨p4, _ | ⟨p5, _ | _⟩⟩⟩⟩⟩⟩ <;>
-              try (simp at h6)
-            have hnd := hP.nodup
-            simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-              List.nodup_nil, not_false_eq_true, and_true] at hnd
-            rcases hnd with ⟨⟨h01, h02, h03, h04, h05⟩, ⟨h12, h13, h14, h15⟩,
-              ⟨h23, h24, h25⟩, ⟨h34, h35⟩, h45⟩
-            have hd0 : deg O p0 = 2 := by have := hO.1.2 p0; simp at hboth; omega
-            have hd5 : deg O p5 = 2 := by have := hO.1.2 p5; simp at hboth; omega
-            have hng0 : ¬ HasGoodExchange L G M O p0 := hgood p0 (by simp)
-            have hng5 : ¬ HasGoodExchange L G M O p5 := hgood p5 (by simp)
-            -- Analyze `p0`: `neighbors O p0 = {p1, p4}` (with `p3 p4 ∈ O`) OR `{p2, p4}` (with `p1 p2, p3 p4 ∈ O`).
-            have hp0_cases : (s(p0, p1) ∈ O ∧ s(p0, p4) ∈ O ∧ s(p3, p4) ∈ O) ∨
-                             (s(p0, p2) ∈ O ∧ s(p1, p2) ∈ O ∧ s(p0, p4) ∈ O ∧ s(p3, p4) ∈ O) := by
-              obtain ⟨a, b, hab, haO, hbO⟩ := exists_two_neighbors_of_deg_eq_two hndO hd0
-              have hclass : ∀ w, s(p0, w) ∈ O → w ≠ p1 →
-                  (w = p2 ∧ s(p1, p2) ∈ O) ∨ (w = p4 ∧ s(p3, p4) ∈ O) := by
-                intro w hwO hw1
-                obtain ⟨j, hj_lt, hj2, hj_even, rfl, hprev, _⟩ :=
-                  endpoint_stuck_structure hM hO hno_imp hP (by simp) (by simp) hng0 hwO hw1
-                simp only [List.length_cons, List.length_nil] at hj_lt
-                have hj24 : j = 2 ∨ j = 4 := by obtain ⟨k, hk⟩ := hj_even; omega
-                rcases hj24 with rfl | rfl
-                · exact Or.inl ⟨rfl, hprev⟩
-                · exact Or.inr ⟨rfl, hprev⟩
-              by_cases ha1 : a = p1
-              · have hb1 : b ≠ p1 := fun h => hab (ha1.trans h.symm)
-                rcases hclass b hbO hb1 with ⟨rfl, h12O⟩ | ⟨rfl, h34O⟩
-                · exact False.elim (triangle_contradiction hO h01 h02 h12 (ha1 ▸ haO) h12O hbO)
-                · exact Or.inl ⟨ha1 ▸ haO, hbO, h34O⟩
-              · by_cases hb1 : b = p1
-                · rcases hclass a haO ha1 with ⟨rfl, h12O⟩ | ⟨rfl, h34O⟩
-                  · exact False.elim (triangle_contradiction hO h01 h02 h12 (hb1 ▸ hbO) h12O haO)
-                  · exact Or.inl ⟨hb1 ▸ hbO, haO, h34O⟩
-                · rcases hclass a haO ha1 with ⟨rfl, h12O⟩ | ⟨rfl, h34O⟩ <;>
-                  rcases hclass b hbO hb1 with ⟨rfl, _⟩ | ⟨rfl, h34O'⟩
-                  · exact False.elim (hab rfl)
-                  · exact Or.inr ⟨haO, h12O, hbO, h34O'⟩
-                  · exact Or.inr ⟨hbO, by assumption, haO, h34O⟩
-                  · exact False.elim (hab rfl)
-            -- Symmetrically analyze `p5` via `P.reverse = [p5, p4, p3, p2, p1, p0]`!
-            have hPrev : IsPathList M [p5, p4, p3, p2, p1, p0] := isPathList_reverse hP
-            have hp5_cases : (s(p5, p4) ∈ O ∧ s(p5, p1) ∈ O ∧ s(p2, p1) ∈ O) ∨
-                             (s(p5, p3) ∈ O ∧ s(p4, p3) ∈ O ∧ s(p5, p1) ∈ O ∧ s(p2, p1) ∈ O) := by
-              obtain ⟨a, b, hab, haO, hbO⟩ := exists_two_neighbors_of_deg_eq_two hndO hd5
-              have hclass : ∀ w, s(p5, w) ∈ O → w ≠ p4 →
-                  (w = p3 ∧ s(p4, p3) ∈ O) ∨ (w = p1 ∧ s(p2, p1) ∈ O) := by
-                intro w hwO hw4
-                obtain ⟨j, hj_lt, hj2, hj_even, rfl, hprev, _⟩ :=
-                  endpoint_stuck_structure hM hO hno_imp hPrev (by simp) (by simp) hng5 hwO hw4
-                simp only [List.length_cons, List.length_nil] at hj_lt
-                have hj24 : j = 2 ∨ j = 4 := by obtain ⟨k, hk⟩ := hj_even; omega
-                rcases hj24 with rfl | rfl
-                · exact Or.inl ⟨rfl, hprev⟩
-                · exact Or.inr ⟨rfl, hprev⟩
-              by_cases ha4 : a = p4
-              · have hb4 : b ≠ p4 := fun h => hab (ha4.trans h.symm)
-                rcases hclass b hbO hb4 with ⟨rfl, h43O⟩ | ⟨rfl, h21O⟩
-                · exact False.elim (triangle_contradiction hO (Ne.symm h45) (Ne.symm h35) (Ne.symm h34) (ha4 ▸ haO) h43O hbO)
-                · exact Or.inl ⟨ha4 ▸ haO, hbO, h21O⟩
-              · by_cases hb4 : b = p4
-                · rcases hclass a haO ha4 with ⟨rfl, h43O⟩ | ⟨rfl, h21O⟩
-                  · exact False.elim (triangle_contradiction hO (Ne.symm h45) (Ne.symm h35) (Ne.symm h34) (hb4 ▸ hbO) h43O haO)
-                  · exact Or.inl ⟨hb4 ▸ hbO, haO, h21O⟩
-                · rcases hclass a haO ha4 with ⟨rfl, h43O⟩ | ⟨rfl, h21O⟩ <;>
-                  rcases hclass b hbO hb4 with ⟨rfl, _⟩ | ⟨rfl, h21O'⟩
-                  · exact False.elim (hab rfl)
-                  · exact Or.inr ⟨haO, h43O, hbO, h21O'⟩
-                  · exact Or.inr ⟨hbO, by assumption, haO, h21O⟩
-                  · exact False.elim (hab rfl)
-            -- Check the 4 combinations!
-            rcases hp0_cases with ⟨h01O, h04O, h34O⟩ | ⟨h02O, h12O, h04O, h34O⟩ <;>
-            rcases hp5_cases with ⟨h54O, h51O, h21O⟩ | ⟨h53O, h43O, h51O, h21O⟩
-            · exact deg_ge_three_contradiction hndO (hO.1.2 p1)
-                (by rw [Sym2.eq_swap]; exact h01O)
-                (by rw [Sym2.eq_swap]; exact h21O)
-                (by rw [Sym2.eq_swap]; exact h51O) h02 h05 h25
-            · exact deg_ge_three_contradiction hndO (hO.1.2 p1)
-                (by rw [Sym2.eq_swap]; exact h01O)
-                (by rw [Sym2.eq_swap]; exact h21O)
-                (by rw [Sym2.eq_swap]; exact h51O) h02 h05 h25
-            · exact deg_ge_three_contradiction hndO (hO.1.2 p4)
-                (by rw [Sym2.eq_swap]; exact h04O)
-                (by rw [Sym2.eq_swap]; exact h34O)
-                (by rw [Sym2.eq_swap]; exact h54O) h03 h05 h35
-            · exact hno_imp ⟨{s(p0, p2), s(p1, p2), s(p1, p5)},
-                op3_p6_to_c6 hM hO hP h02O (by rw [Sym2.eq_swap]; exact h51O)⟩
-          have h1 := hsum_le_add1 (by omega) hnot_both
-          omega
-        · -- `P_7`: show `deg O p0 ≤ 1 ∨ deg O p6 ≤ 1` (so `∑ deg O ≤ ∑ deg M + 1`, and `7 * 1 ≤ 2 * 6`)!
-          have hnot_both : deg O (C[0]'hlen_pos) ≤ 1 ∨ deg O (C[C.length - 1]'(by omega)) ≤ 1 := by
-            by_contra hboth
-            push Not at hboth
-            rcases C with _ | ⟨p0, _ | ⟨p1, _ | ⟨p2, _ | ⟨p3, _ | ⟨p4, _ | ⟨p5, _ | ⟨p6, _ | _⟩⟩⟩⟩⟩⟩⟩ <;>
-              try (simp at h7)
-            have hnd := hP.nodup
-            simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-              List.nodup_nil, not_false_eq_true, and_true] at hnd
-            rcases hnd with ⟨⟨h01, h02, h03, h04, h05, h06⟩, ⟨h12, h13, h14, h15, h16⟩,
-              ⟨h23, h24, h25, h26⟩, ⟨h34, h35, h36⟩, ⟨h45, h46⟩, h56⟩
-            have hd0 : deg O p0 = 2 := by have := hO.1.2 p0; simp at hboth; omega
-            have hd6 : deg O p6 = 2 := by have := hO.1.2 p6; simp at hboth; omega
-            have hng0 : ¬ HasGoodExchange L G M O p0 := hgood p0 (by simp)
-            have hng6 : ¬ HasGoodExchange L G M O p6 := hgood p6 (by simp)
-            -- Analyze `p0`: `{p1, p4}` (with `p3 p4 ∈ O, p4 p5 ∉ O`) OR `{p2, p4}` (with `p1 p2, p3 p4 ∈ O`).
-            have hp0_cases : (s(p0, p1) ∈ O ∧ s(p0, p4) ∈ O ∧ s(p3, p4) ∈ O ∧ s(p4, p5) ∉ O) ∨
-                             (s(p0, p2) ∈ O ∧ s(p1, p2) ∈ O ∧ s(p0, p4) ∈ O ∧ s(p3, p4) ∈ O) := by
-              obtain ⟨a, b, hab, haO, hbO⟩ := exists_two_neighbors_of_deg_eq_two hndO hd0
-              have hclass : ∀ w, s(p0, w) ∈ O → w ≠ p1 →
-                  (w = p2 ∧ s(p1, p2) ∈ O) ∨ (w = p4 ∧ s(p3, p4) ∈ O ∧ s(p4, p5) ∉ O) := by
-                intro w hwO hw1
-                obtain ⟨j, hj_lt, hj2, hj_even, rfl, hprev, hnext⟩ :=
-                  endpoint_stuck_structure hM hO hno_imp hP (by simp) (by simp) hng0 hwO hw1
-                simp only [List.length_cons, List.length_nil] at hj_lt
-                have hj24 : j = 2 ∨ j = 4 := by obtain ⟨k, hk⟩ := hj_even; omega
-                rcases hj24 with rfl | rfl
-                · exact Or.inl ⟨rfl, hprev⟩
-                · exact Or.inr ⟨rfl, hprev, hnext⟩
-              by_cases ha1 : a = p1
-              · have hb1 : b ≠ p1 := fun h => hab (ha1.trans h.symm)
-                rcases hclass b hbO hb1 with ⟨rfl, h12O⟩ | ⟨rfl, h34O, h45n⟩
-                · exact False.elim (triangle_contradiction hO h01 h02 h12 (ha1 ▸ haO) h12O hbO)
-                · exact Or.inl ⟨ha1 ▸ haO, hbO, h34O, h45n⟩
-              · by_cases hb1 : b = p1
-                · rcases hclass a haO ha1 with ⟨rfl, h12O⟩ | ⟨rfl, h34O, h45n⟩
-                  · exact False.elim (triangle_contradiction hO h01 h02 h12 (hb1 ▸ hbO) h12O haO)
-                  · exact Or.inl ⟨hb1 ▸ hbO, haO, h34O, h45n⟩
-                · rcases hclass a haO ha1 with ⟨rfl, h12O⟩ | ⟨rfl, h34O, _⟩ <;>
-                  rcases hclass b hbO hb1 with ⟨rfl, _⟩ | ⟨rfl, h34O', _⟩
-                  · exact False.elim (hab rfl)
-                  · exact Or.inr ⟨haO, h12O, hbO, h34O'⟩
-                  · exact Or.inr ⟨hbO, by assumption, haO, h34O⟩
-                  · exact False.elim (hab rfl)
-            -- Symmetrically analyze `p6` via `P.reverse = [p6, p5, p4, p3, p2, p1, p0]`!
-            have hPrev : IsPathList M [p6, p5, p4, p3, p2, p1, p0] := isPathList_reverse hP
-            have hp6_cases : (s(p6, p5) ∈ O ∧ s(p6, p2) ∈ O ∧ s(p3, p2) ∈ O ∧ s(p2, p1) ∉ O) ∨
-                             (s(p6, p4) ∈ O ∧ s(p5, p4) ∈ O ∧ s(p6, p2) ∈ O ∧ s(p3, p2) ∈ O) := by
-              obtain ⟨a, b, hab, haO, hbO⟩ := exists_two_neighbors_of_deg_eq_two hndO hd6
-              have hclass : ∀ w, s(p6, w) ∈ O → w ≠ p5 →
-                  (w = p4 ∧ s(p5, p4) ∈ O) ∨ (w = p2 ∧ s(p3, p2) ∈ O ∧ s(p2, p1) ∉ O) := by
-                intro w hwO hw5
-                obtain ⟨j, hj_lt, hj2, hj_even, rfl, hprev, hnext⟩ :=
-                  endpoint_stuck_structure hM hO hno_imp hPrev (by simp) (by simp) hng6 hwO hw5
-                simp only [List.length_cons, List.length_nil] at hj_lt
-                have hj24 : j = 2 ∨ j = 4 := by obtain ⟨k, hk⟩ := hj_even; omega
-                rcases hj24 with rfl | rfl
-                · exact Or.inl ⟨rfl, hprev⟩
-                · exact Or.inr ⟨rfl, hprev, hnext⟩
-              by_cases ha5 : a = p5
-              · have hb5 : b ≠ p5 := fun h => hab (ha5.trans h.symm)
-                rcases hclass b hbO hb5 with ⟨rfl, h54O⟩ | ⟨rfl, h32O, h21n⟩
-                · exact False.elim (triangle_contradiction hO (Ne.symm h56) (Ne.symm h46) (Ne.symm h45) (ha5 ▸ haO) h54O hbO)
-                · exact Or.inl ⟨ha5 ▸ haO, hbO, h32O, h21n⟩
-              · by_cases hb5 : b = p5
-                · rcases hclass a haO ha5 with ⟨rfl, h54O⟩ | ⟨rfl, h32O, h21n⟩
-                  · exact False.elim (triangle_contradiction hO (Ne.symm h56) (Ne.symm h46) (Ne.symm h45) (hb5 ▸ hbO) h54O haO)
-                  · exact Or.inl ⟨hb5 ▸ hbO, haO, h32O, h21n⟩
-                · rcases hclass a haO ha5 with ⟨rfl, h54O⟩ | ⟨rfl, h32O, _⟩ <;>
-                  rcases hclass b hbO hb5 with ⟨rfl, _⟩ | ⟨rfl, h32O', _⟩
-                  · exact False.elim (hab rfl)
-                  · exact Or.inr ⟨haO, h54O, hbO, h32O'⟩
-                  · exact Or.inr ⟨hbO, by assumption, haO, h32O⟩
-                  · exact False.elim (hab rfl)
-            -- Check the 4 combinations!
-            rcases hp0_cases with ⟨h01O, h04O, h34O, h45n⟩ | ⟨h02O, h12O, h04O, h34O⟩ <;>
-            rcases hp6_cases with ⟨h65O, h62O, h32O, h21n⟩ | ⟨h64O, h54O, h62O, h32O⟩
-            · exact hng0 (op4_p7_double_swap hM hO hP h04O (by rw [Sym2.eq_swap]; exact h62O)
-                (by rw [Sym2.eq_swap]; exact h21n) h45n)
-            · exact deg_ge_three_contradiction hndO (hO.1.2 p4)
-                (by rw [Sym2.eq_swap]; exact h04O)
-                (by rw [Sym2.eq_swap]; exact h34O)
-                (by rw [Sym2.eq_swap]; exact h64O) h03 h06 h36
-            · exact deg_ge_three_contradiction hndO (hO.1.2 p2)
-                (by rw [Sym2.eq_swap]; exact h02O)
-                (by rw [Sym2.eq_swap]; exact h12O)
-                (by rw [Sym2.eq_swap]; exact h62O) h01 h06 h16
-            · exact deg_ge_three_contradiction hndO (hO.1.2 p2)
-                (by rw [Sym2.eq_swap]; exact h02O)
-                (by rw [Sym2.eq_swap]; exact h12O)
-                (by rw [Sym2.eq_swap]; exact h62O) h01 h06 h16
+            have hd0 : deg O (C[0]'hlen_pos) = 2 := by have := hO.1.2 (C[0]'hlen_pos); omega
+            have hdl : deg O (C[C.length - 1]'(by omega)) = 2 := by
+              have := hO.1.2 (C[C.length - 1]'(by omega)); omega
+            have hng0 : ¬ HasGoodExchange L G M O (C[0]'hlen_pos) :=
+              hgood _ (List.mem_toFinset.mpr (List.getElem_mem _))
+            have hPrev := isPathList_reverse hP
+            have hrev_len : C.reverse.length = C.length := List.length_reverse
+            have hrev_get : ∀ k (hk : k < C.length),
+                C.reverse[k]'(by omega) = C[C.length - 1 - k]'(by omega) := by
+              intro k hk; rw [List.getElem_reverse]
+            have hngl : ¬ HasGoodExchange L G M O (C.reverse[0]'(by omega)) := by
+              rw [hrev_get 0 (by omega)]; exact hgood _ (List.mem_toFinset.mpr (List.getElem_mem _))
+            have hdl' : deg O (C.reverse[0]'(by omega)) = 2 := by
+              simpa [hrev_get 0 (by omega)] using hdl
+            -- Extract `a₁ < a` from `C[0]` and `j1 < j2` from `C.reverse[0]`.
+            obtain ⟨a₁, a, ha1_lt_len, ha_lt, ha1_ge, ha1_lt, ha4, ha_ev, ha1_par, h0a1, h0a, hprev_a, hnext_a⟩ :=
+              endpoint_deg2_indices hM hO hno_imp hP h6 h9 hng0 hd0
+            obtain ⟨j1, j2, hj1_lt_len, hj2_lt, hj1_ge, hj1_lt, hj2_4, hj2_ev, hj1_par, hr0j1, hr0j2, hrprev, hrnext⟩ :=
+              endpoint_deg2_indices hM hO hno_imp hPrev (by omega) (by omega) hngl hdl'
+            rw [hrev_len] at hj1_lt_len hj2_lt
+            let b := C.length - 1 - j2
+            let b₂ := C.length - 1 - j1
+            have hblast : s(C[b]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+              rw [hrev_get 0 (by omega), hrev_get j2 (by omega)] at hr0j2
+              rw [Sym2.eq_swap]; exact hr0j2
+            have hb2last : s(C[b₂]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+              rw [hrev_get 0 (by omega), hrev_get j1 (by omega)] at hr0j1
+              rw [Sym2.eq_swap]; exact hr0j1
+            have hb_next_O : s(C[b]'(by omega), C[b + 1]'(by omega)) ∈ O := by
+              rw [hrev_get (j2 - 1) (by omega), hrev_get j2 (by omega)] at hrprev
+              have hidx : C.length - 1 - (j2 - 1) = b + 1 := by omega
+              simp only [hidx] at hrprev; rw [Sym2.eq_swap]; exact hrprev
+            have hb_prev_notO : s(C[b - 1]'(by omega), C[b]'(by omega)) ∉ O := by
+              rw [hrev_get j2 (by omega), hrev_get (j2 + 1) (by omega)] at hrnext
+              have hidx : C.length - 1 - (j2 + 1) = b - 1 := by omega
+              simp only [hidx] at hrnext
+              intro h; exact hrnext (by rw [Sym2.eq_swap]; exact h)
+            rcases Nat.even_or_odd C.length with heven | hodd
+            · -- Even path (`n = 6` or `n = 8`): `a ∈ {4, 6}` even, `b ∈ {1, 3}` odd, so `b ≤ a - 1`.
+              have hb_le : b ≤ a - 1 := by
+                dsimp only [b]
+                obtain ⟨kn, hkn⟩ := heven; obtain ⟨ka, hka⟩ := ha_ev; obtain ⟨kj, hkj⟩ := hj2_ev; omega
+              by_cases hbeq : b = a - 1
+              · -- Op 3 at `j = a`!
+                have hjm_last : s(C[a - 1]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+                  simpa [hbeq] using hblast
+                exact hno_imp ⟨_, op3_even_path_to_cycle hM hO hP (by omega) heven
+                  (j := a) (by omega) (by omega) h0a hjm_last⟩
+              · -- Either `b = 1` (for `n = 6, a = 4` or `n = 8, a = 6`), or `n = 8, a = 6, b = 3`!
+                have hb_cases : b = 1 ∨ (C.length = 8 ∧ a = 6 ∧ b = 3) := by
+                  dsimp only [b] at hbeq ⊢
+                  obtain ⟨kn, hkn⟩ := heven; obtain ⟨ka, hka⟩ := ha_ev; obtain ⟨kj, hkj⟩ := hj2_ev; omega
+                rcases hb_cases with hb1 | ⟨h8, ha6, hb3⟩
+                · have ha1_cases : a₁ = 1 ∨ a₁ = 2 ∨ (C.length = 8 ∧ a = 6 ∧ a₁ = 4) := by
+                    dsimp only [b] at hb1
+                    obtain ⟨kn, hkn⟩ := heven; obtain ⟨ka, hka⟩ := ha_ev; obtain ⟨kj, hkj⟩ := hj2_ev
+                    rcases ha1_par with h | ⟨_, ⟨k, hk⟩⟩ <;> omega
+                  rcases ha1_cases with ha1_1 | ha1_2 | ⟨h8, ha6, ha1_4⟩
+                  · -- `a₁ = 1`: `C[1]` has 3 distinct `O`-neighbors `C[0], C[2], C[n - 1]`!
+                    have h1_0 : s(C[1]'(by omega), C[0]'hlen_pos) ∈ O := by
+                      rw [Sym2.eq_swap]; simpa [ha1_1] using h0a1
+                    have h1_2 : s(C[1]'(by omega), C[2]'(by omega)) ∈ O := by
+                      simpa [hb1] using hb_next_O
+                    have h1_last : s(C[1]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+                      simpa [hb1] using hblast
+                    exact deg_ge_three_contradiction hndO (hO.1.2 (C[1]'(by omega)))
+                      h1_0 h1_2 h1_last
+                      (list_getElem_ne_of_nodup hP.nodup (i := 0) (j := 2) (by omega) (by omega) (by omega))
+                      (list_getElem_ne_of_nodup hP.nodup (i := 0) (j := C.length - 1) (by omega) (by omega) (by omega))
+                      (list_getElem_ne_of_nodup hP.nodup (i := 2) (j := C.length - 1) (by omega) (by omega) (by omega))
+                  · -- `a₁ = 2`: Op 3 at `j = 2`!
+                    exact hno_imp ⟨_, op3_even_path_to_cycle hM hO hP (by omega) heven
+                      (j := 2) (by omega) (by omega)
+                      (by simpa [ha1_2] using h0a1) (by simpa [hb1] using hblast)⟩
+                  · -- `n = 8, a = 6, a₁ = 4`: split on `b₂ ∈ {3, 5, 6}`!
+                    have hb2_cases : b₂ = 3 ∨ b₂ = 5 ∨ b₂ = 6 := by
+                      dsimp only [b₂]
+                      rcases hj1_par with h | ⟨_, ⟨k, hk⟩⟩ <;> omega
+                    rcases hb2_cases with hb2_3 | hb2_5 | hb2_6
+                    · -- Op 3 at `j = 4`!
+                      exact hno_imp ⟨_, op3_even_path_to_cycle hM hO hP (by omega) heven
+                        (j := 4) (by omega) (by omega)
+                        (by simpa [ha1_4] using h0a1) (by simpa [hb2_3] using hb2last)⟩
+                    · -- Op 3 at `j = 6`!
+                      exact hno_imp ⟨_, op3_even_path_to_cycle hM hO hP (by omega) heven
+                        (j := 6) (by omega) (by omega)
+                        (by simpa [ha6] using h0a) (by simpa [hb2_5] using hb2last)⟩
+                    · -- `b₂ = 6`: `C[6]` has 3 distinct `O`-neighbors `C[0], C[5], C[7]`!
+                      have h6_0 : s(C[6]'(by omega), C[0]'hlen_pos) ∈ O := by
+                        rw [Sym2.eq_swap]; simpa [ha6] using h0a
+                      have h6_5 : s(C[6]'(by omega), C[5]'(by omega)) ∈ O := by
+                        rw [Sym2.eq_swap]; simpa [ha6] using hprev_a
+                      have h6_7 : s(C[6]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+                        simpa [hb2_6] using hb2last
+                      exact deg_ge_three_contradiction hndO (hO.1.2 (C[6]'(by omega)))
+                        h6_0 h6_5 h6_7
+                        (list_getElem_ne_of_nodup hP.nodup (i := 0) (j := 5) (by omega) (by omega) (by omega))
+                        (list_getElem_ne_of_nodup hP.nodup (i := 0) (j := C.length - 1) (by omega) (by omega) (by omega))
+                        (list_getElem_ne_of_nodup hP.nodup (i := 5) (j := C.length - 1) (by omega) (by omega) (by omega))
+                · -- `n = 8, a = 6, b = 3`: `b₂ ∈ {5, 6}`!
+                  have hb2_cases : b₂ = 5 ∨ b₂ = 6 := by
+                    dsimp only [b, b₂] at hb3 ⊢
+                    rcases hj1_par with h | ⟨_, ⟨k, hk⟩⟩ <;> omega
+                  rcases hb2_cases with hb2_5 | hb2_6
+                  · -- Op 3 at `j = 6`!
+                    exact hno_imp ⟨_, op3_even_path_to_cycle hM hO hP (by omega) heven
+                      (j := 6) (by omega) (by omega)
+                      (by simpa [ha6] using h0a) (by simpa [hb2_5] using hb2last)⟩
+                  · -- `b₂ = 6`: `C[6]` has 3 distinct `O`-neighbors `C[0], C[5], C[7]`!
+                    have h6_0 : s(C[6]'(by omega), C[0]'hlen_pos) ∈ O := by
+                      rw [Sym2.eq_swap]; simpa [ha6] using h0a
+                    have h6_5 : s(C[6]'(by omega), C[5]'(by omega)) ∈ O := by
+                      rw [Sym2.eq_swap]; simpa [ha6] using hprev_a
+                    have h6_7 : s(C[6]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+                      simpa [hb2_6] using hb2last
+                    exact deg_ge_three_contradiction hndO (hO.1.2 (C[6]'(by omega)))
+                      h6_0 h6_5 h6_7
+                      (list_getElem_ne_of_nodup hP.nodup (i := 0) (j := 5) (by omega) (by omega) (by omega))
+                      (list_getElem_ne_of_nodup hP.nodup (i := 0) (j := C.length - 1) (by omega) (by omega) (by omega))
+                      (list_getElem_ne_of_nodup hP.nodup (i := 5) (j := C.length - 1) (by omega) (by omega) (by omega))
+            · -- Odd path (`n = 7` or `n = 9`): `b ∈ {2, 4}` even, `a ∈ {4, 6}` even, `b ≤ a`.
+              have hb2 : 2 ≤ b := by
+                dsimp only [b]
+                obtain ⟨kn, hkn⟩ := hodd; obtain ⟨kj, hkj⟩ := hj2_ev; omega
+              have hb4 : b ≤ 4 := by dsimp only [b]; omega
+              have ha_lt2 : a + 2 < C.length := by
+                obtain ⟨kn, hkn⟩ := hodd; obtain ⟨ka, hka⟩ := ha_ev; omega
+              by_cases hba : b < a
+              · exact hng0 (op4_odd_path_double_swap hM hO hP h9 hb2 hb4 hba ha_lt2
+                  h0a hblast hb_prev_notO hnext_a)
+              · -- `b = a`: `C[a]` has 3 distinct `O`-neighbors `C[0], C[a - 1], C[C.length - 1]`!
+                have hba_eq : b = a := by omega
+                have halast : s(C[a]'(by omega), C[C.length - 1]'(by omega)) ∈ O := by
+                  simpa [hba_eq] using hblast
+                have hne01 : C[0]'(by omega) ≠ C[a - 1]'(by omega) :=
+                  list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)
+                have hne02 : C[0]'(by omega) ≠ C[C.length - 1]'(by omega) :=
+                  list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)
+                have hne12 : C[a - 1]'(by omega) ≠ C[C.length - 1]'(by omega) :=
+                  list_getElem_ne_of_nodup hP.nodup (by omega) (by omega) (by omega)
+                exact deg_ge_three_contradiction hndO (hO.1.2 (C[a]'(by omega)))
+                  (by rw [Sym2.eq_swap]; exact h0a)
+                  (by rw [Sym2.eq_swap]; exact hprev_a)
+                  halast hne01 hne02 hne12
           have h1 := hsum_le_add1 (by omega) hnot_both
           omega
   · -- Cycle component `C`: every vertex has `deg M = 2 ≥ deg O`, trivial!
@@ -2018,20 +2227,20 @@ theorem component_dichotomy {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
 
 /-- **Global Counting Theorem**: If `M` is a `C`-free 2-matching and `O` is a 2-ECS with
 no `ImprovingSwap` of size `≤ 3`, then
-`7 * O.card ≤ 8 * M.card + 7 * |{u | HasGoodExchange L G M O u}|`. -/
+`9 * O.card ≤ 10 * M.card + 9 * |{u | HasGoodExchange L G M O u}|`. -/
 theorem exists_many_good_verts {L : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
     (hno_imp : ¬ ∃ S, ImprovingSwap L G M O S) :
-    7 * O.card ≤ 8 * M.card +
-      7 * (by classical exact (Finset.univ.filter (fun u => HasGoodExchange L G M O u)).card) := by
+    9 * O.card ≤ 10 * M.card +
+      9 * (by classical exact (Finset.univ.filter (fun u => HasGoodExchange L G M O u)).card) := by
   classical
   have hndM : NoDiag M := noDiag_of_subset_edgeFinset hM.1.1
   have hndO : NoDiag O := noDiag_of_subset_edgeFinset hO.1.1
   -- Prove by strong induction on `S.card` for any `M`-closed vertex set `S`.
   have hclosed_bound : ∀ n (S : Finset V), S.card = n → ClosedUnder M S →
-      7 * ∑ v ∈ S, deg O v ≤
-        8 * ∑ v ∈ S, deg M v +
-        14 * (S.filter (fun u => HasGoodExchange L G M O u)).card := by
+      9 * ∑ v ∈ S, deg O v ≤
+        10 * ∑ v ∈ S, deg M v +
+        18 * (S.filter (fun u => HasGoodExchange L G M O u)).card := by
     intro n
     induction n using Nat.strong_induction_on with
     | ind n ih =>

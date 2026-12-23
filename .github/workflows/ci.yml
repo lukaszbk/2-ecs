@@ -30,9 +30,12 @@ jobs:
           echo "$out"
           echo "$out" | grep -q "'TwoECS.isTwoECS_iff_union_two_disjoint_matchings'"
           echo "$out" | grep -q "'TwoECS.approx2ECS_isTwoECS'"
-          echo "$out" | grep -q "'TwoECS.approx2ECS_approx_tight'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_eps_isTwoECS'"
           echo "$out" | grep -q "'TwoECS.approx2ECS_approx_nat'"
           echo "$out" | grep -q "'TwoECS.approx2ECS_approx_rat'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_ptas_to_9_10'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_8_9'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_89_100'"
           if echo "$out" | grep -q "sorryAx"; then
             echo "Error: sorryAx detected in axiom audit"
             exit 1

@@ -6,13 +6,14 @@ set_option linter.unusedSectionVars false
 # Virtual Simulation, Simultaneous Exchange, Backward Step, and Local-Opt Bound
 
 This file proves:
-1. `simultaneous_exchange`: applying pairwise `2 * (L + 2)`-separated `GoodExchange`s
+1. `simultaneous_exchange`: applying pairwise `2 * (L + 3)`-separated `GoodExchange`s
    simultaneously preserves `C`-free 2-matching validity and `|M|`, while increasing
    `|M ∩ O|` by at least `|U|`.
 2. `backward_step`: any improving swap of size `≤ k` on `M'` lifts back to an improving
    swap of size `≤ 9 * k` on `M`.
-3. `local_opt_bound`: any `C`-free 2-matching `M₀` with no improving swap of size
-   `≤ 3 * 9 ^ (350 * 5 ^ (2 * (L + 2)))` satisfies `400 * M₀.card ≥ 349 * O.card`.
+3. `local_opt_bound`: for any `1 ≤ L` and `1 ≤ q`, any `C`-free 2-matching `M₀` with no
+   improving swap of size `≤ 3 * 9 ^ (2 * q * 5 ^ (2 * (L + 3)))` satisfies
+   `9 * q * O.card ≤ 10 * q * M₀.card + 5 * O.card`.
 -/
 
 namespace TwoECS
@@ -35,19 +36,19 @@ lemma hasImprovingSwapOfSize_mono {L : ℕ} {G : SimpleGraph V} [DecidableRel G.
   rcases h with ⟨F, hFG, hFcard, hCF, hlt⟩
   exact ⟨F, hFG, hFcard.trans hle, hCF, hlt⟩
 
-/-- Helper: if `U` is pairwise `2 * (L + 2)`-separated in `H` and each `S u` has all endpoints
-in `ball H u 3` (with `1 ≤ L`), then the `S u` are pairwise vertex-disjoint (hence edge-disjoint). -/
+/-- Helper: if `U` is pairwise `2 * (L + 3)`-separated in `H` and each `S u` has all endpoints
+in `ball H u 4` (with `1 ≤ L`), then the `S u` are pairwise vertex-disjoint (hence edge-disjoint). -/
 lemma separated_exchanges_disjoint {H : Finset (Sym2 V)} (hH : NoDiag H) {L : ℕ} (hL : 1 ≤ L)
     {U : Finset V} {S : V → Finset (Sym2 V)}
-    (hsep : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → u₂ ∉ ball H u₁ (2 * (L + 2)))
-    (hball : ∀ u ∈ U, ∀ e ∈ S u, ∀ x ∈ e, x ∈ ball H u 3) :
-    (∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → Disjoint (ball H u₁ (L + 2)) (ball H u₂ (L + 2))) ∧
+    (hsep : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → u₂ ∉ ball H u₁ (2 * (L + 3)))
+    (hball : ∀ u ∈ U, ∀ e ∈ S u, ∀ x ∈ e, x ∈ ball H u 4) :
+    (∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → Disjoint (ball H u₁ (L + 3)) (ball H u₂ (L + 3))) ∧
     (U : Set V).PairwiseDisjoint S := by
   have hdisj_balls : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ →
-      Disjoint (ball H u₁ (L + 2)) (ball H u₂ (L + 2)) := by
+      Disjoint (ball H u₁ (L + 3)) (ball H u₂ (L + 3)) := by
     intro u₁ hu₁ u₂ hu₂ hne
     apply disjoint_balls_of_not_mem hH
-    have heq : (L + 2) + (L + 2) = 2 * (L + 2) := by omega
+    have heq : (L + 3) + (L + 3) = 2 * (L + 3) := by omega
     rw [heq]
     exact hsep u₁ hu₁ u₂ hu₂ hne
   refine ⟨hdisj_balls, ?_⟩
@@ -56,18 +57,18 @@ lemma separated_exchanges_disjoint {H : Finset (Sym2 V)} (hH : NoDiag H) {L : �
   intro e he1 he2
   obtain ⟨x, hx⟩ : ∃ x, x ∈ e := by
     induction e using Sym2.ind with | _ a b => exact ⟨a, Sym2.mem_mk_left a b⟩
-  have hx1 : x ∈ ball H u₁ (L + 2) := ball_mono H u₁ (by omega) (hball u₁ hu₁ e he1 x hx)
-  have hx2 : x ∈ ball H u₂ (L + 2) := ball_mono H u₂ (by omega) (hball u₂ hu₂ e he2 x hx)
+  have hx1 : x ∈ ball H u₁ (L + 3) := ball_mono H u₁ (by omega) (hball u₁ hu₁ e he1 x hx)
+  have hx2 : x ∈ ball H u₂ (L + 3) := ball_mono H u₂ (by omega) (hball u₂ hu₂ e he2 x hx)
   exact Finset.disjoint_left.mp (hdisj_balls u₁ hu₁ u₂ hu₂ hne) hx1 hx2
 
-/-- **Simultaneous Exchange Lemma**: Applying pairwise `2 * (L + 2)`-separated `GoodExchange`s
+/-- **Simultaneous Exchange Lemma**: Applying pairwise `2 * (L + 3)`-separated `GoodExchange`s
 simultaneously yields a `C`-free 2-matching `M' ⊆ M ∪ O` with `M'.card = M.card` and
 `(M ∩ O).card + U.card ≤ (M' ∩ O).card`. -/
 theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel G.Adj]
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
     {U : Finset V} {S : V → Finset (Sym2 V)}
     (hgood : ∀ u ∈ U, GoodExchange L G M O u (S u))
-    (hsep : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → u₂ ∉ ball (M ∪ O) u₁ (2 * (L + 2))) :
+    (hsep : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → u₂ ∉ ball (M ∪ O) u₁ (2 * (L + 3))) :
     let M' := symmDiff M (U.biUnion S)
     M' ⊆ M ∪ O ∧
     IsCFreeTwoMatching L G M' ∧
@@ -93,7 +94,7 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
     · -- Degree bound: at most one `u ∈ U` has an edge of `S u` incident to `v`.
       by_cases hex : ∃ u ∈ U, ∃ e ∈ S u, v ∈ e
       · obtain ⟨u₀, hu₀, e₀, he₀, hve₀⟩ := hex
-        have hv_ball : v ∈ ball H u₀ (L + 2) :=
+        have hv_ball : v ∈ ball H u₀ (L + 3) :=
           ball_mono H u₀ (by omega) ((hgood u₀ hu₀).2.2.1 e₀ he₀ v hve₀)
         -- For every other `u ≠ u₀` in `U`, no edge of `S u` is incident to `v`.
         have hinc_eq : incident M' v = incident (symmDiff M (S u₀)) v := by
@@ -104,7 +105,7 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
             · exact ⟨Or.inl ⟨hm, fun h => hnot ⟨u₀, hu₀, h⟩⟩, hve⟩
             · have hu_eq : u = u₀ := by
                 by_contra hne
-                have hv_u : v ∈ ball H u (L + 2) :=
+                have hv_u : v ∈ ball H u (L + 3) :=
                   ball_mono H u (by omega) ((hgood u hu).2.2.1 e heu v hve)
                 exact Finset.disjoint_left.mp (hdisj_balls u hu u₀ hu₀ hne) hv_u hv_ball
               subst hu_eq
@@ -114,7 +115,7 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
               rintro ⟨u, hu, heu⟩
               have hu_eq : u = u₀ := by
                 by_contra hne
-                have hv_u : v ∈ ball H u (L + 2) :=
+                have hv_u : v ∈ ball H u (L + 3) :=
                   ball_mono H u (by omega) ((hgood u hu).2.2.1 e heu v hve)
                 exact Finset.disjoint_left.mp (hdisj_balls u hu u₀ hu₀ hne) hv_u hv_ball
               subst hu_eq
@@ -136,7 +137,7 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
       -- Case 1: `p` uses some edge `e₀ ∈ S u₀` for some `u₀ ∈ U`.
       by_cases hex : ∃ u₀ ∈ U, ∃ e₀ ∈ S u₀, e₀ ∈ p.edges
       · obtain ⟨u₀, hu₀, e₀, he₀, he₀_p⟩ := hex
-        -- Pick an endpoint `v₀ ∈ e₀`: `v₀ ∈ p.support` and `v₀ ∈ ball H u₀ 3`.
+        -- Pick an endpoint `v₀ ∈ e₀`: `v₀ ∈ p.support` and `v₀ ∈ ball H u₀ 4`.
         have hex_v₀ : ∃ v₀, v₀ ∈ e₀ ∧ v₀ ∈ p.support := by
           have : ∃ a b, e₀ = s(a, b) := by
             induction e₀ using Sym2.ind with | _ a b => exact ⟨a, b, rfl⟩
@@ -144,16 +145,16 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
           exact ⟨a, by rw [hab]; exact Sym2.mem_mk_left a b,
             SimpleGraph.Walk.fst_mem_support_of_mem_edges p (by rwa [← hab])⟩
         obtain ⟨v₀, hv₀_e₀, hv₀_supp⟩ := hex_v₀
-        have hv₀_ball : v₀ ∈ ball H u₀ 3 := (hgood u₀ hu₀).2.2.1 e₀ he₀ v₀ hv₀_e₀
+        have hv₀_ball : v₀ ∈ ball H u₀ 4 := (hgood u₀ hu₀).2.2.1 e₀ he₀ v₀ hv₀_e₀
         let q := p.rotate v₀ hv₀_supp
         have hq : q.IsCycle := hp.rotate hv₀_supp
         have hq_len : q.length = p.length := SimpleGraph.Walk.length_rotate p v₀ hv₀_supp
-        -- By `cycle_vertices_in_ball`, every vertex of `q.support` lies in `ball H u₀ (L + 2)`!
-        have hq_in_ball : ∀ x ∈ q.support, x ∈ ball H u₀ (L + 2) :=
+        -- By `cycle_vertices_in_ball`, every vertex of `q.support` lies in `ball H u₀ (L + 3)`!
+        have hq_in_ball : ∀ x ∈ q.support, x ∈ ball H u₀ (L + 3) :=
           cycle_vertices_in_ball hndH hM'_sub_H hL hv₀_ball q (by omega)
         -- Therefore NO edge of `q` can belong to `S u` for `u ≠ u₀`, so every edge of `q` is in `symmDiff M (S u₀)`!
         have htransfer : ∀ {a b : V} (w : (toSimpleGraph M').Walk a b),
-            (∀ x ∈ w.support, x ∈ ball H u₀ (L + 2)) →
+            (∀ x ∈ w.support, x ∈ ball H u₀ (L + 3)) →
             ∃ w' : (toSimpleGraph (symmDiff M (S u₀))).Walk a b,
               w'.length = w.length ∧ w'.support = w.support ∧ w'.edges = w.edges := by
           intro a b w
@@ -162,7 +163,7 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
           | cons hadj w' ih =>
             rename_i x y z
             intro hw
-            have hx : x ∈ ball H u₀ (L + 2) := hw x (by simp)
+            have hx : x ∈ ball H u₀ (L + 3) := hw x (by simp)
             have hadj_u0 : (toSimpleGraph (symmDiff M (S u₀))).Adj x y := by
               have hnd0 : NoDiag (symmDiff M (S u₀)) :=
                 noDiag_of_subset_edgeFinset (hgood u₀ hu₀).2.2.2.1.1.1
@@ -173,7 +174,7 @@ theorem simultaneous_exchange {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [Deci
               · exact Or.inl ⟨hm, fun h => hnot ⟨u₀, hu₀, h⟩⟩
               · have hu_eq : u = u₀ := by
                   by_contra hne
-                  have hx_u : x ∈ ball H u (L + 2) :=
+                  have hx_u : x ∈ ball H u (L + 3) :=
                     ball_mono H u (by omega) ((hgood u hu).2.2.1 _ heu x (Sym2.mem_mk_left x y))
                   exact Finset.disjoint_left.mp (hdisj_balls u hu u₀ hu₀ hne) hx_u hx
                 subst hu_eq
@@ -225,7 +226,7 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
     {M O : Finset (Sym2 V)} (hM : IsCFreeTwoMatching L G M) (hO : IsTwoECS G O)
     {U : Finset V} {S : V → Finset (Sym2 V)}
     (hgood : ∀ u ∈ U, GoodExchange L G M O u (S u))
-    (hsep : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → u₂ ∉ ball (M ∪ O) u₁ (2 * (L + 2)))
+    (hsep : ∀ u₁ ∈ U, ∀ u₂ ∈ U, u₁ ≠ u₂ → u₂ ∉ ball (M ∪ O) u₁ (2 * (L + 3)))
     {k : ℕ} (himp : HasImprovingSwapOfSize L G (symmDiff M (U.biUnion S)) k) :
     HasImprovingSwapOfSize L G M (9 * k) := by
   let H := M ∪ O
@@ -236,8 +237,8 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
   let M' := symmDiff M (U.biUnion S)
   have hsim := simultaneous_exchange hL hM hO hgood hsep
   rcases himp with ⟨D, hDG, hDcard, hM'D_CF, hM'D_gt⟩
-  -- Define `U'` as those `u ∈ U` whose ball `ball H u (L + 2)` touches some edge of `D`.
-  let U' : Finset V := U.filter (fun u => ∃ e ∈ D, ∃ v ∈ e, v ∈ ball H u (L + 2))
+  -- Define `U'` as those `u ∈ U` whose ball `ball H u (L + 3)` touches some edge of `D`.
+  let U' : Finset V := U.filter (fun u => ∃ e ∈ D, ∃ v ∈ e, v ∈ ball H u (L + 3))
   let Urem : Finset V := U \ U'
   let F : Finset (Sym2 V) := symmDiff (U'.biUnion S) D
   let Mres : Finset (Sym2 V) := symmDiff M F
@@ -271,13 +272,13 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
     dsimp only [M'D, Mres, F, M']
     rw [hU_symm, symmDiff_assoc, symmDiff_assoc, symmDiff_comm (Urem.biUnion S) D,
         ← symmDiff_assoc, ← symmDiff_assoc, symmDiff_assoc M]
-  -- No edge of `D` has an endpoint in `ball H u (L + 2)` for any `u ∈ Urem`.
-  have hD_away : ∀ u ∈ Urem, ∀ e ∈ D, ∀ v ∈ e, v ∉ ball H u (L + 2) := by
+  -- No edge of `D` has an endpoint in `ball H u (L + 3)` for any `u ∈ Urem`.
+  have hD_away : ∀ u ∈ Urem, ∀ e ∈ D, ∀ v ∈ e, v ∉ ball H u (L + 3) := by
     intro u hu e heD v hve hvball
     have huU : u ∈ U := (Finset.mem_sdiff.mp hu).1
     exact (Finset.mem_sdiff.mp hu).2 (Finset.mem_filter.mpr ⟨huU, e, heD, v, hve, hvball⟩)
-  -- Hence `F` has NO edge with an endpoint in `ball H u (L + 2)` for any `u ∈ Urem`!
-  have hF_away : ∀ u ∈ Urem, ∀ e ∈ F, ∀ v ∈ e, v ∉ ball H u (L + 2) := by
+  -- Hence `F` has NO edge with an endpoint in `ball H u (L + 3)` for any `u ∈ Urem`!
+  have hF_away : ∀ u ∈ Urem, ∀ e ∈ F, ∀ v ∈ e, v ∉ ball H u (L + 3) := by
     intro u hu e heF v hve hvball
     rw [Finset.mem_symmDiff] at heF
     rcases heF with ⟨heU', _⟩ | ⟨heD, _⟩
@@ -286,26 +287,23 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
       have hu'U : u' ∈ U := (Finset.mem_filter.mp hu').1
       have huU : u ∈ U := (Finset.mem_sdiff.mp hu).1
       have hne : u' ≠ u := fun h => (Finset.mem_sdiff.mp hu).2 (h ▸ hu')
-      have hv' : v ∈ ball H u' (L + 2) :=
+      have hv' : v ∈ ball H u' (L + 3) :=
         ball_mono H u' (by omega) ((hgood u' hu'U).2.2.1 e heu' v hve)
       exact Finset.disjoint_left.mp (hdisj_balls u' hu'U u huU hne) hv' hvball
     · exact hD_away u hu e heD v hve hvball
   -- Size bound on `U'`: `U'.card ≤ 2 * D.card`!
   have hU'_card : U'.card ≤ 2 * D.card := by
-    -- Map each `u ∈ U'` to a pair `(e, v)` with `e ∈ D`, `v ∈ e`, `v ∈ ball H u (L + 2)`.
-    -- Better: `U' ⊆ D.biUnion (fun e => U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 2)))`,
-    -- and for each `e = s(a, b) ∈ D`, the filtered set has card `≤ 2` (at most one `u` for `a`, one for `b`)!
-    have hsub : U' ⊆ D.biUnion (fun e => U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 2))) := by
+    have hsub : U' ⊆ D.biUnion (fun e => U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 3))) := by
       intro u hu
       obtain ⟨e, heD, v, hve, hvball⟩ := (Finset.mem_filter.mp hu).2
       exact Finset.mem_biUnion.mpr ⟨e, heD, Finset.mem_filter.mpr ⟨hu, v, hve, hvball⟩⟩
-    have hle2 : ∀ e ∈ D, (U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 2))).card ≤ 2 := by
+    have hle2 : ∀ e ∈ D, (U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 3))).card ≤ 2 := by
       intro e _
       induction e using Sym2.ind with
       | _ a b =>
-        let Fa := U'.filter (fun u => a ∈ ball H u (L + 2))
-        let Fb := U'.filter (fun u => b ∈ ball H u (L + 2))
-        have hsub_ab : U'.filter (fun u => ∃ v ∈ s(a, b), v ∈ ball H u (L + 2)) ⊆ Fa ∪ Fb := by
+        let Fa := U'.filter (fun u => a ∈ ball H u (L + 3))
+        let Fb := U'.filter (fun u => b ∈ ball H u (L + 3))
+        have hsub_ab : U'.filter (fun u => ∃ v ∈ s(a, b), v ∈ ball H u (L + 3)) ⊆ Fa ∪ Fb := by
           intro u hu
           rw [Finset.mem_filter] at hu
           rcases hu.2 with ⟨v, hv, hvball⟩
@@ -332,15 +330,15 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
           exact Finset.disjoint_left.mp
             (hdisj_balls u₁ (Finset.mem_filter.mp h1.1).1 u₂ (Finset.mem_filter.mp h2.1).1 hne)
             h1.2 h2.2
-        calc (U'.filter (fun u => ∃ v ∈ s(a, b), v ∈ ball H u (L + 2))).card
+        calc (U'.filter (fun u => ∃ v ∈ s(a, b), v ∈ ball H u (L + 3))).card
             ≤ (Fa ∪ Fb).card := Finset.card_le_card hsub_ab
           _ ≤ Fa.card + Fb.card := Finset.card_union_le Fa Fb
           _ ≤ 1 + 1 := Nat.add_le_add hFa hFb
           _ = 2 := rfl
     calc U'.card
-        ≤ (D.biUnion (fun e => U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 2)))).card :=
+        ≤ (D.biUnion (fun e => U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 3)))).card :=
             Finset.card_le_card hsub
-      _ ≤ ∑ e ∈ D, (U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 2))).card := Finset.card_biUnion_le
+      _ ≤ ∑ e ∈ D, (U'.filter (fun u => ∃ v ∈ e, v ∈ ball H u (L + 3))).card := Finset.card_biUnion_le
       _ ≤ ∑ _e ∈ D, (2 : ℕ) := Finset.sum_le_sum hle2
       _ = 2 * D.card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
   -- Now verify `F` is a valid improving swap of size `≤ 9 * k` on `M`!
@@ -375,7 +373,7 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
     have hndMres : NoDiag Mres := noDiag_of_subset_edgeFinset hMresG
     refine ⟨⟨hMresG, fun v => ?_⟩, ?_⟩
     · -- Degrees in `Mres`
-      by_cases hv : ∃ u ∈ Urem, v ∈ ball H u (L + 2)
+      by_cases hv : ∃ u ∈ Urem, v ∈ ball H u (L + 3)
       · obtain ⟨u, hu, hvu⟩ := hv
         rw [deg_symmDiff_eq_of_disjoint_incident (fun e heF hve => hF_away u hu e heF v hve hvu)]
         exact hM.1.2 v
@@ -394,13 +392,13 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
         exact hM'D_CF.1.2 v
     · -- No short odd cycle in `Mres`!
       rintro ⟨v, p, hp, hodd, hlen⟩
-      by_cases hex : ∃ u ∈ Urem, ∃ v₀ ∈ p.support, v₀ ∈ ball H u 3
+      by_cases hex : ∃ u ∈ Urem, ∃ v₀ ∈ p.support, v₀ ∈ ball H u 4
       · obtain ⟨u, hu, v₀, hv₀_supp, hv₀_ball⟩ := hex
         let q := p.rotate v₀ hv₀_supp
         have hq : q.IsCycle := hp.rotate hv₀_supp
         have hq_len : q.length = p.length := SimpleGraph.Walk.length_rotate p v₀ hv₀_supp
-        -- `Mres` agrees with `M` on all edges incident to `ball H u (L + 2)`!
-        have hagree : ∀ e, (∃ w ∈ ball H u (L + 2), w ∈ e) → (e ∈ Mres ↔ e ∈ M) := by
+        -- `Mres` agrees with `M` on all edges incident to `ball H u (L + 3)`!
+        have hagree : ∀ e, (∃ w ∈ ball H u (L + 3), w ∈ e) → (e ∈ Mres ↔ e ∈ M) := by
           rintro e ⟨w, hw, hwe⟩
           have hnotF : e ∉ F := fun heF => hF_away u hu e heF w hwe hw
           simp [Mres, Finset.mem_symmDiff, hnotF]
@@ -428,11 +426,11 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
           · intro hnil; rw [hnil] at hrlen; have := hq.three_le_length; simp at hrlen; omega
           · rw [hrsupp]; exact hq.support_nodup
         exact hM.2 ⟨v₀, r, hr_cyc, by rwa [hrlen, hq_len], by omega⟩
-      · -- No vertex of `p` is in `ball H u 3` for any `u ∈ Urem`, so NO edge of `p` is in `Urem.biUnion S`!
+      · -- No vertex of `p` is in `ball H u 4` for any `u ∈ Urem`, so NO edge of `p` is in `Urem.biUnion S`!
         -- Therefore every edge of `p` is in `M'D = symmDiff Mres (Urem.biUnion S)`!
         push Not at hex
         have htransfer : ∀ {a b : V} (w : (toSimpleGraph Mres).Walk a b),
-            (∀ u ∈ Urem, ∀ x ∈ w.support, x ∉ ball H u 3) →
+            (∀ u ∈ Urem, ∀ x ∈ w.support, x ∉ ball H u 4) →
             ∃ w' : (toSimpleGraph M'D).Walk a b,
               w'.length = w.length ∧ w'.support = w.support ∧ w'.edges = w.edges := by
           intro a b w
@@ -466,7 +464,7 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
     have hpres_rem : ∀ u ∈ Urem, (symmDiff Mres (S u)).card = Mres.card := by
       intro u hu
       have huU : u ∈ U := (Finset.mem_sdiff.mp hu).1
-      -- `Mres` agrees with `M` on `S u` (since `F` has no edges touching `ball H u (L + 2)`).
+      -- `Mres` agrees with `M` on `S u` (since `F` has no edges touching `ball H u (L + 3)`).
       have hdisj_F_Su : Disjoint F (S u) := by
         rw [Finset.disjoint_left]
         intro e heF heSu
@@ -503,24 +501,27 @@ theorem backward_step {L : ℕ} (hL : 1 ≤ L) {G : SimpleGraph V} [DecidableRel
     omega
 
 /-- **Main Local-Optimality Bound (Virtual Simulation)**:
-For `4 ≤ L`, if `M₀` is a `C`-free 2-matching of `G` admitting no improving swap of size
-`≤ 3 * 9 ^ (350 * 5 ^ (2 * (L + 2)))`, and `O` is any 2-ECS of `G`, then
-`349 * O.card ≤ 400 * M₀.card`. -/
-theorem local_opt_bound {L : ℕ} (hL : 4 ≤ L) {G : SimpleGraph V} [DecidableRel G.Adj]
+For any `1 ≤ L` and `1 ≤ q`, if `M₀` is a `C`-free 2-matching of `G` admitting no improving swap
+of size `≤ 3 * 9 ^ (2 * q * 5 ^ (2 * (L + 3)))`, and `O` is any 2-ECS of `G`, then
+`9 * q * O.card ≤ 10 * q * M₀.card + 5 * O.card`. -/
+theorem local_opt_bound {L q : ℕ} (hL : 1 ≤ L) (hq : 1 ≤ q) {G : SimpleGraph V} [DecidableRel G.Adj]
     {M₀ O : Finset (Sym2 V)} (hM₀ : IsCFreeTwoMatching L G M₀) (hO : IsTwoECS G O)
-    (hloc : ¬ HasImprovingSwapOfSize L G M₀ (3 * 9 ^ (350 * 5 ^ (2 * (L + 2))))) :
-    349 * O.card ≤ 400 * M₀.card := by
+    (hloc : ¬ HasImprovingSwapOfSize L G M₀ (3 * 9 ^ (2 * q * 5 ^ (2 * (L + 3))))) :
+    9 * q * O.card ≤ 10 * q * M₀.card + 5 * O.card := by
   by_contra hlt
   push Not at hlt
-  -- Note `0 < O.card` since `400 * M₀.card < 349 * O.card`.
-  have hO_pos : 0 < O.card := by omega
-  let r := 2 * (L + 2)
+  have hO_pos : 0 < O.card := by
+    by_contra h0
+    have hO0 : O.card = 0 := by omega
+    simp [hO0] at hlt
+  let r := 2 * (L + 3)
   let c := 5 ^ r
   have hc_pos : 0 < c := Nat.pow_pos (by omega : 0 < 5)
+  have h2qc_pos : 0 < 2 * q * c := Nat.mul_pos (by omega) hc_pos
   -- Virtual simulation by induction on `t`:
   have hsim_ind : ∀ t : ℕ, ∀ M : Finset (Sym2 V),
       M ⊆ M₀ ∪ O → IsCFreeTwoMatching L G M → M.card = M₀.card →
-      350 * c * (O.card - (M ∩ O).card) ≤ t * O.card →
+      2 * q * c * (O.card - (M ∩ O).card) ≤ t * O.card →
       HasImprovingSwapOfSize L G M (3 * 9 ^ t) := by
     intro t
     induction t with
@@ -533,6 +534,8 @@ theorem local_opt_bound {L : ℕ} (hL : 4 ≤ L) {G : SimpleGraph V} [DecidableR
         · exact h0
       have hle_MO : O.card ≤ (M ∩ O).card := by omega
       have hMO_le_M : (M ∩ O).card ≤ M.card := Finset.card_le_card Finset.inter_subset_left
+      have h1 : 9 * q * O.card ≤ 10 * q * O.card := Nat.mul_le_mul_right O.card (by omega)
+      have h2 : 10 * q * O.card ≤ 10 * q * M₀.card := Nat.mul_le_mul_left (10 * q) (by omega)
       omega
     | succ t ih =>
       intro M hM_sub hM_CF hM_card hinv
@@ -544,10 +547,19 @@ theorem local_opt_bound {L : ℕ} (hL : 4 ≤ L) {G : SimpleGraph V} [DecidableR
         exact ⟨S, hSG, by omega, hSCF, hSlt⟩
       · -- Otherwise apply `exists_many_good_verts`!
         let Gverts : Finset V := Finset.univ.filter (fun u => HasGoodExchange L G M O u)
-        have hmany : 7 * O.card ≤ 8 * M.card + 7 * Gverts.card :=
+        have hmany : 9 * O.card ≤ 10 * M.card + 9 * Gverts.card :=
           exists_many_good_verts hM_CF hO hex_imp
-        -- Hence `350 * Gverts.card > O.card`!
-        have hG_big : O.card < 350 * Gverts.card := by omega
+        -- Multiply by `q`: `9 * q * O.card ≤ 10 * q * M.card + 9 * q * Gverts.card`,
+        -- so `5 * O.card < 9 * q * Gverts.card`, hence `O.card < 2 * q * Gverts.card`!
+        have hq_many : 9 * q * O.card ≤ 10 * q * M.card + 9 * q * Gverts.card := by
+          calc 9 * q * O.card = q * (9 * O.card) := by rw [Nat.mul_comm 9 q, Nat.mul_assoc]
+            _ ≤ q * (10 * M.card + 9 * Gverts.card) := Nat.mul_le_mul_left q hmany
+            _ = 10 * q * M.card + 9 * q * Gverts.card := by
+                rw [mul_add, ← Nat.mul_assoc, Nat.mul_comm q 10, ← Nat.mul_assoc, Nat.mul_comm q 9]
+        have h5_lt : 5 * O.card < 9 * (q * Gverts.card) := by
+          rw [Nat.mul_assoc 9 q Gverts.card, hM_card] at hq_many; omega
+        have hG_big : O.card < 2 * q * Gverts.card := by
+          rw [Nat.mul_assoc]; omega
         -- Pick a maximal `r`-separated subset `U ⊆ Gverts` in `H = M ∪ O` (which has max degree ≤ 4).
         let H := M ∪ O
         have hndH : NoDiag H := noDiag_of_subset_edgeFinset (Finset.union_subset hM_CF.1.1 hO.1.1)
@@ -566,17 +578,17 @@ theorem local_opt_bound {L : ℕ} (hL : 4 ≤ L) {G : SimpleGraph V} [DecidableR
           exact hgu.choose_spec
         -- Simultaneous exchange gives `M'`!
         let M' := symmDiff M (U.biUnion S)
-        have hsim := simultaneous_exchange (by omega : 1 ≤ L) hM_CF hO hgood hU_sep
+        have hsim := simultaneous_exchange hL hM_CF hO hgood hU_sep
         have hM'_sub : M' ⊆ M₀ ∪ O := hsim.1.trans (Finset.union_subset hM_sub Finset.subset_union_right)
         have hM'_card : M'.card = M₀.card := hsim.2.2.1.trans hM_card
-        -- Check potential drop: `350 * c * U.card > O.card`!
-        have hU_big : O.card < 350 * c * U.card := by
-          have h1 : 350 * Gverts.card ≤ 350 * (U.card * c) := Nat.mul_le_mul_left 350 hU_card
-          have h2 : 350 * (U.card * c) = 350 * c * U.card := by
+        -- Check potential drop: `2 * q * c * U.card > O.card`!
+        have hU_big : O.card < 2 * q * c * U.card := by
+          have h1 : 2 * q * Gverts.card ≤ 2 * q * (U.card * c) := Nat.mul_le_mul_left (2 * q) hU_card
+          have h2 : 2 * q * (U.card * c) = 2 * q * c * U.card := by
             rw [Nat.mul_comm U.card c, ← Nat.mul_assoc]
           omega
         have hgain : (M ∩ O).card + U.card ≤ (M' ∩ O).card := hsim.2.2.2
-        have hinv' : 350 * c * (O.card - (M' ∩ O).card) ≤ t * O.card := by
+        have hinv' : 2 * q * c * (O.card - (M' ∩ O).card) ≤ t * O.card := by
           by_cases hdone : O.card ≤ (M' ∩ O).card
           · have : O.card - (M' ∩ O).card = 0 := by omega
             rw [this, mul_zero]; exact Nat.zero_le _
@@ -584,23 +596,23 @@ theorem local_opt_bound {L : ℕ} (hL : 4 ≤ L) {G : SimpleGraph V} [DecidableR
               have hle1 : (M ∩ O).card ≤ (M' ∩ O).card := by omega
               omega
             have hstep_ge : U.card ≤ (M' ∩ O).card - (M ∩ O).card := by omega
-            have hmul_le : 350 * c * U.card ≤ 350 * c * ((M' ∩ O).card - (M ∩ O).card) :=
-              Nat.mul_le_mul_left (350 * c) hstep_ge
-            have hdist : 350 * c * (O.card - (M ∩ O).card) =
-                350 * c * (O.card - (M' ∩ O).card) + 350 * c * ((M' ∩ O).card - (M ∩ O).card) := by
+            have hmul_le : 2 * q * c * U.card ≤ 2 * q * c * ((M' ∩ O).card - (M ∩ O).card) :=
+              Nat.mul_le_mul_left (2 * q * c) hstep_ge
+            have hdist : 2 * q * c * (O.card - (M ∩ O).card) =
+                2 * q * c * (O.card - (M' ∩ O).card) + 2 * q * c * ((M' ∩ O).card - (M ∩ O).card) := by
               rw [hsub_eq, mul_add]
             have htr : (t + 1) * O.card = t * O.card + O.card := by rw [add_mul, one_mul]
             omega
         have himp' : HasImprovingSwapOfSize L G M' (3 * 9 ^ t) :=
           ih M' hM'_sub hsim.2.1 hM'_card hinv'
-        have himp_back := backward_step (by omega : 1 ≤ L) hM_CF hO hgood hU_sep himp'
+        have himp_back := backward_step hL hM_CF hO hgood hU_sep himp'
         have h9eq : 9 * (3 * 9 ^ t) = 3 * 9 ^ (t + 1) := by
           rw [pow_succ', ← Nat.mul_assoc, Nat.mul_comm 9 3, Nat.mul_assoc]
         rwa [h9eq] at himp_back
-  -- Instantiate at `t = 350 * c`, `M = M₀`!
-  have hinit : 350 * c * (O.card - (M₀ ∩ O).card) ≤ (350 * c) * O.card :=
-    Nat.mul_le_mul_left (350 * c) (Nat.sub_le _ _)
-  exact hloc (hsim_ind (350 * c) M₀ Finset.subset_union_left hM₀ rfl hinit)
+  -- Instantiate at `t = 2 * q * c`, `M = M₀`!
+  have hinit : 2 * q * c * (O.card - (M₀ ∩ O).card) ≤ (2 * q * c) * O.card :=
+    Nat.mul_le_mul_left (2 * q * c) (Nat.sub_le _ _)
+  exact hloc (hsim_ind (2 * q * c) M₀ Finset.subset_union_left hM₀ rfl hinit)
 
 end Simulation
 

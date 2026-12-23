@@ -188,15 +188,15 @@ theorem exists_maximal_separated {H : Finset (Sym2 V)} (hH : NoDiag H) (hdeg : �
 
 /-! ### Short-Cycle Locality Lemmas -/
 
-/-- Helper: if `M'` agrees with `M ⊆ H` on all edges incident to `ball H u (L + 2)`,
-then for any walk `p` in `M'` starting at `v₀ ∈ ball H u 3`, every vertex `p.getVert i`
-with `i ≤ L - 1` lies in `ball H u (3 + i)` (hence in `ball H u (L + 2)`). -/
+/-- Helper: if `M'` agrees with `M ⊆ H` on all edges incident to `ball H u (L + 3)`,
+then for any walk `p` in `M'` starting at `v₀ ∈ ball H u 4`, every vertex `p.getVert i`
+with `i ≤ L - 1` lies in `ball H u (4 + i)` (hence in `ball H u (L + 3)`). -/
 lemma walk_getVert_in_ball_of_local_agree {H M M' : Finset (Sym2 V)}
     (hH : NoDiag H) (hM' : NoDiag M') (hMH : M ⊆ H) {L : ℕ} (hL : 1 ≤ L)
-    {u v₀ v₁ : V} (hv₀ : v₀ ∈ ball H u 3)
-    (hagree : ∀ e, (∃ w ∈ ball H u (L + 2), w ∈ e) → (e ∈ M' ↔ e ∈ M))
+    {u v₀ v₁ : V} (hv₀ : v₀ ∈ ball H u 4)
+    (hagree : ∀ e, (∃ w ∈ ball H u (L + 3), w ∈ e) → (e ∈ M' ↔ e ∈ M))
     (p : (toSimpleGraph M').Walk v₀ v₁) :
-    ∀ i, i ≤ p.length → i ≤ L - 1 → p.getVert i ∈ ball H u (3 + i) := by
+    ∀ i, i ≤ p.length → i ≤ L - 1 → p.getVert i ∈ ball H u (4 + i) := by
   intro i
   induction i with
   | zero =>
@@ -204,14 +204,14 @@ lemma walk_getVert_in_ball_of_local_agree {H M M' : Finset (Sym2 V)}
     simpa [SimpleGraph.Walk.getVert_zero] using hv₀
   | succ i ih =>
     intro hi_len hi_L
-    have hw : p.getVert i ∈ ball H u (3 + i) := ih (by omega) (by omega)
-    have hw_big : p.getVert i ∈ ball H u (L + 2) := ball_mono H u (by omega) hw
+    have hw : p.getVert i ∈ ball H u (4 + i) := ih (by omega) (by omega)
+    have hw_big : p.getVert i ∈ ball H u (L + 3) := ball_mono H u (by omega) hw
     have hadjM' : s(p.getVert i, p.getVert (i + 1)) ∈ M' :=
       (toSimpleGraph_adj_iff hM').mp (SimpleGraph.Walk.adj_getVert_succ p (by omega))
     have hadjM : s(p.getVert i, p.getVert (i + 1)) ∈ M :=
       (hagree _ ⟨p.getVert i, hw_big, Sym2.mem_mk_left _ _⟩).mp hadjM'
     have hnext := mem_ball_succ_of_adj hH hw (hMH hadjM)
-    have heq : 3 + i + 1 = 3 + (i + 1) := by omega
+    have heq : 4 + i + 1 = 4 + (i + 1) := by omega
     rwa [heq] at hnext
 
 lemma walk_edges_getElem {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (i : ℕ)
@@ -228,13 +228,13 @@ lemma walk_edges_getElem {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (i : ℕ
       exact ih j (by simpa using hi)
 
 /-- **Key Short-Cycle Locality Lemma**:
-If `M ⊆ H`, `M'` agrees with `M` on all edges incident to `ball H u (L + 2)`,
-and `p` is a closed walk in `M'` of length `≤ 2 * L - 1` starting at `v₀ ∈ ball H u 3`,
+If `M ⊆ H`, `M'` agrees with `M` on all edges incident to `ball H u (L + 3)`,
+and `p` is a closed walk in `M'` of length `≤ 2 * L - 1` starting at `v₀ ∈ ball H u 4`,
 then EVERY edge of `p` belongs to `M`! -/
 theorem cycle_edges_in_M_of_local_agree {H M M' : Finset (Sym2 V)}
     (hH : NoDiag H) (hM' : NoDiag M') (hMH : M ⊆ H) {L : ℕ} (hL : 1 ≤ L)
-    {u v₀ : V} (hv₀ : v₀ ∈ ball H u 3)
-    (hagree : ∀ e, (∃ w ∈ ball H u (L + 2), w ∈ e) → (e ∈ M' ↔ e ∈ M))
+    {u v₀ : V} (hv₀ : v₀ ∈ ball H u 4)
+    (hagree : ∀ e, (∃ w ∈ ball H u (L + 3), w ∈ e) → (e ∈ M' ↔ e ∈ M))
     (p : (toSimpleGraph M').Walk v₀ v₀) (hlen : p.length ≤ 2 * L - 1) :
     ∀ e ∈ p.edges, e ∈ M := by
   intro e he
@@ -246,7 +246,7 @@ theorem cycle_edges_in_M_of_local_agree {H M M' : Finset (Sym2 V)}
     (toSimpleGraph_adj_iff hM').mp (SimpleGraph.Walk.adj_getVert_succ p hi')
   by_cases hiL : i ≤ L - 1
   · have hw := walk_getVert_in_ball_of_local_agree hH hM' hMH hL hv₀ hagree p i (by omega) hiL
-    have hw_big : p.getVert i ∈ ball H u (L + 2) := ball_mono H u (by omega) hw
+    have hw_big : p.getVert i ∈ ball H u (L + 3) := ball_mono H u (by omega) hw
     exact (hagree _ ⟨p.getVert i, hw_big, Sym2.mem_mk_left _ _⟩).mp hadjM'
   · let j := p.length - (i + 1)
     have hj_len : j ≤ p.reverse.length := by rw [SimpleGraph.Walk.length_reverse]; omega
@@ -256,18 +256,18 @@ theorem cycle_edges_in_M_of_local_agree {H M M' : Finset (Sym2 V)}
       have h1 := SimpleGraph.Walk.getVert_reverse p j
       rw [h1]; congr 1; omega
     rw [hrev] at hw
-    have hw_big : p.getVert (i + 1) ∈ ball H u (L + 2) := ball_mono H u (by omega) hw
+    have hw_big : p.getVert (i + 1) ∈ ball H u (L + 3) := ball_mono H u (by omega) hw
     exact (hagree _ ⟨p.getVert (i + 1), hw_big, Sym2.mem_mk_right _ _⟩).mp hadjM'
 
 /-- Corollary: if `M' ⊆ H` and `p` is a closed walk in `M'` of length `≤ 2 * L - 1`
-starting at `v₀ ∈ ball H u 3`, then every vertex of `p.support` lies in `ball H u (L + 2)`. -/
+starting at `v₀ ∈ ball H u 4`, then every vertex of `p.support` lies in `ball H u (L + 3)`. -/
 theorem cycle_vertices_in_ball {H M' : Finset (Sym2 V)}
     (hH : NoDiag H) (hM'H : M' ⊆ H) {L : ℕ} (hL : 1 ≤ L)
-    {u v₀ : V} (hv₀ : v₀ ∈ ball H u 3)
+    {u v₀ : V} (hv₀ : v₀ ∈ ball H u 4)
     (p : (toSimpleGraph M').Walk v₀ v₀) (hlen : p.length ≤ 2 * L - 1) :
-    ∀ x ∈ p.support, x ∈ ball H u (L + 2) := by
+    ∀ x ∈ p.support, x ∈ ball H u (L + 3) := by
   have hM' : NoDiag M' := noDiag_subset hM'H hH
-  have hagree : ∀ e, (∃ w ∈ ball H u (L + 2), w ∈ e) → (e ∈ M' ↔ e ∈ M') := fun _ _ => Iff.rfl
+  have hagree : ∀ e, (∃ w ∈ ball H u (L + 3), w ∈ e) → (e ∈ M' ↔ e ∈ M') := fun _ _ => Iff.rfl
   intro x hx
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
   have hi' : i ≤ p.length := by

@@ -95,6 +95,6 @@ Thus $\frac{9}{10}$ is the exact mathematical ceiling for constant-size local se
 
 ## 6. Further Reading
 
-- **[PROOF.md](PROOF.md):** Complete formal proof, exact runtime bound $O(n^{2K(L)+2})$, and Lean declaration map.
+- **[PROOF.md](PROOF.md):** Complete formal proof, exact runtime bound $O(n^{2K(L)+2})$, Lean declaration map, and [annotated bibliography](PROOF.md#6-bibliography).
 - **[README.md](README.md):** Building and verifying the Lean 4 proof locally.
 - **[`TwoECS/`](TwoECS/):** Zero-`sorry` Lean 4 formalization (`v4.37.1` + Mathlib).

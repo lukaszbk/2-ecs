@@ -48,7 +48,7 @@ See [OVERVIEW.md](OVERVIEW.md) for a short plain-English visual walkthrough of t
 .
 ├── OVERVIEW.md                 # Plain-English visual guide to the proof ideas and stages
 ├── figures/                    # Explanatory diagrams embedded in OVERVIEW.md
-├── PROOF.md                    # Complete informal proof, runtime analysis, tightness barrier, and map
+├── PROOF.md                    # Complete formal proof, runtime analysis, tightness barrier, map, and bibliography
 ├── TwoECS.lean                 # Root Lean library export
 ├── TwoECS/
 │   ├── Basic.lean              # Edge-set graphs, degrees, handshaking, symmDiff, 2-ECS, opt2ECS
@@ -95,3 +95,7 @@ Expected output from `lake env lean TwoECS/Verify.lean`:
 'TwoECS.approx2ECS_8_9' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TwoECS.approx2ECS_89_100' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+## Bibliography
+
+See [PROOF.md §6](PROOF.md#6-bibliography) for the annotated bibliography ordered by direct relevance to this work (covering Kosowski 2009; Bosch-Calvo, Grandoni & Jabal Ameli 2023/2026; Kobayashi & Noguchi 2025; Hurkens & Schrijver 1989; Chen & Tanahashi 2009 / Chen, Konno & Matsushita 2010; Hartvigsen 1984 / Cornuéjols & Pulleyblank 1980; Feige, Ofek & Wieder 2002; and Noguchi & Terao 2026).

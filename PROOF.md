@@ -199,3 +199,33 @@ All definitions, the algorithm, and every theorem above are completely formalize
 | Lemma 5, Lemma 6, Theorem 2 (universal in $L, q$) | `TwoECS/Simulation.lean` | `HasImprovingSwapOfSize`, `simultaneous_exchange`, `backward_step`, `local_opt_bound` |
 | Algorithm & Theorem 1 (universal PTAS up to $9/10$) | `TwoECS/Algorithm.lean` | `K_param`, `localSearch`, `approx2ECS`, `approx2ECS_eps`, `approx2ECS_isTwoECS`, `approx2ECS_eps_isTwoECS`, `approx2ECS_approx_nat`, `approx2ECS_approx_rat`, `approx2ECS_ptas_to_9_10`, `approx2ECS_8_9`, `approx2ECS_89_100` |
 | Axiom audit | `TwoECS/Verify.lean` | `#print axioms` on all top-level theorems |
+
+---
+
+## 6. Bibliography
+
+Ordered roughly from most directly influential to the architecture and proof techniques used here to foundational background and hardness context:
+
+1. **A. Kosowski**, *"Approximating the maximum 2- and 3-edge-colorable subgraph problems,"* *Discrete Applied Mathematics*, 157(17):3593–3600, 2009.
+   - Established the two-phase blueprint for 2-ECS — first compute a 2-matching avoiding short odd cycles (triangles), then break remaining longer odd cycles — achieving a $\frac{5}{6} \approx 0.833$ ratio. Our algorithm generalizes this architecture from triangle-free ($L = 2$) to $\mathcal{C}_L$-free 2-matchings for arbitrary $L$, reducing Phase 2's cycle-breaking loss from $\frac{1}{5}$ to $\frac{1}{2L + 1}$.
+
+2. **M. Bosch-Calvo, F. Grandoni, and A. Jabal Ameli**, *"A PTAS for Triangle-Free 2-Matching,"* *Mathematical Programming*, 2026 (arXiv:2311.11869, 2023).
+   - Introduced the bounded-size local-search paradigm for approximating cycle-restricted 2-matchings without heavy blossom machinery. This shift enables Phase 1 to work for arbitrary odd-cycle cutoffs $\mathcal{C}_L$, where exact polynomial-time algorithms are no longer available.
+
+3. **Y. Kobayashi and T. Noguchi**, *"Validating a PTAS for Triangle-Free 2-Matching via a Simple Decomposition Theorem,"* *Symposium on Simplicity in Algorithms (SOSA)*, 2025.
+   - Showed that local-search bounds for cycle-restricted 2-matchings can be proved via clean, elementary structural decompositions of $M$ vs. $O$. This philosophy directly parallels our component-by-component dichotomy (`component_dichotomy`) and helps keep the Lean 4 formalization self-contained.
+
+4. **C. A. J. Hurkens and A. Schrijver**, *"On the Size of Systems of Sets Every $t$ of which Have an SDR, with an Application to the Worst-Case Ratio of Heuristics for Packing Problems,"* *SIAM Journal on Discrete Mathematics*, 2(1):68–72, 1989.
+   - The foundational paper for analyzing constant-size local search via bounded-degree neighborhood growth, separation/charging arguments, and asymptotic bounds approaching a tight local-search barrier — the conceptual ancestor of our ball-volume ($5^r$), maximal-separated-set, and virtual-simulation/backward-unwinding analysis.
+
+5. **Z.-Z. Chen and R. Tanahashi**, *"Approximating maximum edge 2-coloring in simple graphs via local improvement,"* *Theoretical Computer Science*, 410:4543–4553, 2009; and **Z.-Z. Chen, S. Konno, and Y. Matsushita**, *"Approximating maximum edge 2-coloring in simple graphs,"* *Discrete Applied Mathematics*, 158(17):1894–1901, 2010.
+   - Pioneered local-improvement swaps on paths and cycles specifically for 2-ECS in simple graphs ($\frac{24}{29} \approx 0.828$ in 2009) and pushed the previously best-known simple-graph ratio to $\approx 0.842$ (2010), isolating short paths and short odd cycles as the core obstacle overcome here by our unified $P_6\text{--}P_9$ local surgery.
+
+6. **D. B. Hartvigsen**, *"Extensions of Matching Theory,"* Ph.D. Thesis, Department of Mathematics, Carnegie-Mellon University, 1984; and **G. Cornuéjols and W. R. Pulleyblank**, *"A matching problem with side conditions,"* *Discrete Mathematics*, 29(2):135–159, 1980.
+   - Together define the tractability boundary of cycle-restricted 2-matchings: Hartvigsen (1984) gave an exact polynomial-time algorithm for simple triangle-free 2-matchings (used as an exact Phase 1 oracle by Kosowski 2009), whereas Cornuéjols & Pulleyblank (1980, building on Papadimitriou) showed that forbidding longer cycles ($C_5$ and beyond) is NP-complete — motivating our use of bounded-size local search in Phase 1 when $L \ge 3$.
+
+7. **U. Feige, E. Ofek, and U. Wieder**, *"Approximating Maximum Edge Coloring in Multigraphs,"* *APPROX 2002*, LNCS 2462, 2002.
+   - Formally introduced the Maximum $k$-Edge-Colorable Subgraph problem and proved it is APX-hard for every fixed $k \ge 2$, showing that no PTAS to $1 - \varepsilon$ exists unless $\mathrm{P} = \mathrm{NP}$.
+
+8. **T. Noguchi and T. Terao**, *"A Simple PTAS for Square-Free 2-Matching,"* arXiv:2612.02081, 2026.
+   - Contemporary parallel pushing bounded-size local search past triangles to $C_{\le 4}$-free 2-matchings (whose exact complexity remains open), illustrating the broader effectiveness of local search when exact cycle-restricted 2-matching algorithms break down.

@@ -27,7 +27,7 @@ Given odd-cycle cutoff / precision parameter $L \ge 1$, let $\mathcal{C}_L$ deno
 1. **Phase 1 (`localSearch`):** Starting from $M = \emptyset$, repeatedly apply any symmetric-difference swap $F \subseteq E(G)$ with $|F| \le K(L)$ such that $M \triangle F$ is a $\mathcal{C}_L$-free 2-matching with $|M \triangle F| > |M|$, until locally optimal. A virtual-simulation argument using unified local exchanges through $P_9$ shows $9L \cdot \mathrm{OPT}(G) \le 10L \cdot |M_0| + 5 \cdot \mathrm{OPT}(G)$.
 2. **Phase 2 (`breakOddCycles`):** While the subgraph contains an odd cycle (necessarily of length $\ge 2L + 1$), delete one edge from an odd cycle. This yields a valid 2-ECS $H$ with $(2L + 1)|H| \ge 2L|M_0|$, combining with Phase 1 to give $|H| \ge (\frac{9}{10} - \frac{1}{L})\mathrm{OPT}(G)$.
 
-See [PROOF.md](PROOF.md) for the complete self-contained informal proof, runtime analysis, and tightness barrier.
+See [OVERVIEW.md](OVERVIEW.md) for a short plain-English visual walkthrough of the proof ideas, or [PROOF.md](PROOF.md) for the complete self-contained formal proof, runtime analysis, and tightness barrier.
 
 ## Main Formalized Theorems
 
@@ -46,6 +46,8 @@ See [PROOF.md](PROOF.md) for the complete self-contained informal proof, runtime
 
 ```text
 .
+├── OVERVIEW.md                 # Plain-English visual guide to the proof ideas and stages
+├── figures/                    # Explanatory diagrams embedded in OVERVIEW.md
 ├── PROOF.md                    # Complete informal proof, runtime analysis, tightness barrier, and map
 ├── TwoECS.lean                 # Root Lean library export
 ├── TwoECS/

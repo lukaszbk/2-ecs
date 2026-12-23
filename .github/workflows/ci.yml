@@ -1,0 +1,43 @@
+name: Lean 4 CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean 4 project (with Mathlib cache)
+        uses: leanprover/lean-action@v1
+
+      - name: Check for zero sorry / admit / custom axioms
+        run: |
+          if grep -rnE '\bsorry\b|\badmit\b|^axiom\b' TwoECS TwoECS.lean; then
+            echo "Error: found sorry, admit, or custom axiom"
+            exit 1
+          fi
+
+      - name: Verify theorem axioms
+        run: |
+          out=$(lake env lean TwoECS/Verify.lean)
+          echo "$out"
+          echo "$out" | grep -q "'TwoECS.isTwoECS_iff_union_two_disjoint_matchings'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_isTwoECS'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_approx_tight'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_approx_nat'"
+          echo "$out" | grep -q "'TwoECS.approx2ECS_approx_rat'"
+          if echo "$out" | grep -q "sorryAx"; then
+            echo "Error: sorryAx detected in axiom audit"
+            exit 1
+          fi
+          if echo "$out" | grep "depends on axioms:" | grep -vqE '\[propext, Classical\.choice, Quot\.sound\]$'; then
+            echo "Error: unexpected axioms detected"
+            exit 1
+          fi

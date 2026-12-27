@@ -19,7 +19,10 @@ Equivalently, you are trying to color as many edges as possible using **two colo
 Forbidding *all* odd loops during local search is tricky because a tiny local change can accidentally close a gigantic odd loop halfway across the graph. Our algorithm sidesteps this by splitting the work into two phases, controlled by a single knob $L$ (a positive integer you can set as large as you want):
 
 1. **Phase 1 — Local Search Without *Short* Odd Loops:**
-   Instead of banning all odd loops, we only ban **short** odd loops (those with fewer than $2L$ edges). Starting from no edges, we repeatedly look for any small swap (changing at most a fixed constant number of edges) that keeps every vertex at degree $\le 2$, creates no short odd loop, and **strictly increases** the total number of kept edges. When no such swap exists, Phase 1 stops.
+   Instead of banning all odd loops, we only ban **short** odd loops (those with fewer than $2L$ edges). Starting from no edges, we repeatedly look for any swap of at most $K(L)$ edges — where
+   $$K(L) = 3 \cdot 9^{2L \cdot 5^{2(L+3)}}$$
+   — that keeps every vertex at degree $\le 2$, creates no short odd loop, and **strictly increases** the total number of kept edges. When no such swap exists, Phase 1 stops.
+   - *What "small swap" really means:* Here "small" means **constant relative to the graph size $n$**. Once you fix the precision knob $L$, $K(L)$ is a fixed number that never grows with $n$, so checking all swaps of size $\le K(L)$ runs in polynomial time $O(n^{2K(L)+2})$. In absolute terms, $K(L)$ is astronomically huge (double-exponential in $L$) — a classic theoretical PTAS constant whose exact origin is unpacked in Section 4.
 
 2. **Phase 2 — Snip the Remaining *Huge* Odd Loops:**
    Because Phase 1 banned all short odd loops, any odd loop still sitting in our solution must be **huge** — at least $2L + 1$ edges long. We simply delete **one edge** from each remaining odd loop, turning it into a valid path.
@@ -60,20 +63,35 @@ There is one catch: Phase 1 only accepts swaps that **strictly increase** the ed
 How do we turn a bunch of neutral swaps into a *real* edge-increasing swap? By running a **virtual thought experiment** (never executed by the algorithm — only used in the proof!):
 
 1. **Forward — Run Distant Neutral Swaps in Parallel:**
-   Suppose our Phase 1 solution were far below $\frac{9}{10}$ of the optimum. By Stage 1, many vertices offer a tiny local neutral swap (confined to a radius-4 ball). Because every vertex has degree at most 4 in the combined graph of our solution and the optimum, we can pick a large batch of these swaps whose **safety buffers** (balls of radius $L + 3$) **never touch each other**.
-   - Any short odd loop (length $\le 2L - 1$) that uses an edge from one of these swaps can't escape that swap's safety buffer!
-   - Since each swap is safe on its own, applying **all of them at once** is guaranteed to stay valid, keep the same edge count, and strictly copy a huge chunk of optimal edges.
-   - Repeat this round by round. Since you can't copy optimal edges forever (eventually you'd match the optimum, which has *more* edges!), after a fixed constant number of rounds $t$, the virtual solution **must** hit a tiny edge-increasing move $D$ (of size at most 3).
+   Suppose our Phase 1 solution were noticeably below $\frac{9}{10}$ of the optimum (specifically, below $\frac{9}{10} - \frac{1}{2L}$). By Stage 1, more than a $\frac{1}{2L}$ fraction of the optimal edges' worth of vertices offer a tiny local neutral swap (each confined to radius $4$).
+   - **Safety buffers of radius $L + 3$:** A banned short odd loop has length at most $2L - 1$, so starting inside radius $4$ of a swap, it can wander at most $L - 1$ hops away before having to head back. Thus every vertex of that loop stays within $4 + (L - 1) = L + 3$ hops of the swap's center.
+   - **Packing disjoint buffers:** If we pick swap centers more than $2(L + 3)$ hops apart, their safety buffers never touch, so applying **all of them at once** stays valid, keeps the same edge count, and copies all their optimal edges in a single round. Because every vertex in the combined graph of our solution and the optimum has degree at most $4$, each extra hop grows a neighborhood by at most a factor of $1 + 4 = 5$; thus each chosen center blocks at most $5^{2(L+3)}$ other candidates, and we still keep more than $\frac{1}{2L \cdot 5^{2(L+3)}}$ of the optimal edge count worth of swaps per round.
+   - **Bounded rounds:** Since you can't copy optimal edges forever (our solution has strictly fewer edges than the optimum, so overlap can never reach 100%), after at most $T(L) = 2L \cdot 5^{2(L+3)}$ rounds, the virtual solution **must** hit a tiny edge-increasing move $D$ (of size at most $3$).
 
 2. **Backward — Rewind the Movie:**
-   Now take that edge-increasing move $D$ on the future virtual solution and rewind one round at a time. Because the safety buffers from the previous round never overlap, each edge of $D$ can poke into **at most 2 safety buffers**.
+   Now take that edge-increasing move $D$ on the future virtual solution and rewind one round at a time. Because the safety buffers from the previous round never overlap, each edge of $D$ (having 2 endpoints) can poke into **at most 2 safety buffers**.
    - Keep *only* the swaps whose buffers were touched by $D$, and throw away all the other distant swaps from that round.
-   - Combining $D$ with just the touched swaps gives a valid edge-increasing move on the *previous* round whose size is at most **$9 \times |D|$** (at most 2 touched buffers per edge $\times$ 4 edges per swap, plus $D$ itself).
-   - Rewinding all $t$ rounds back to the very beginning produces a valid edge-increasing swap on our original Phase 1 solution of size at most $3 \cdot 9^t$ — a **fixed constant**!
+   - Combining $D$ with just the touched swaps gives a valid edge-increasing move on the *previous* round whose size is at most **$9 \times |D|$** (at most $2|D|$ touched buffers $\times$ $4$ edges per swap, plus $|D|$ edges for $D$ itself).
+   - Rewinding all $t \le T(L)$ rounds back to the very beginning multiplies the starting size ($\le 3$) by $9$ each round, producing a valid edge-increasing swap on our original Phase 1 solution of size at most $3 \cdot 9^t \le 3 \cdot 9^{T(L)} = K(L)$!
 
 ![The Virtual Simulation](figures/03_virtual_simulation.png)
 
-That's a contradiction: Phase 1 only stops when *no* bounded-size edge-increasing swap exists! Therefore, Phase 1 must already be within $\varepsilon/2$ of $\frac{9}{10}$ of the optimum, and after Phase 2 snips the huge odd loops (losing at most $\varepsilon/2$), the final 2-ECS is guaranteed to have at least $\left(\frac{9}{10} - \varepsilon\right)$ of the optimal edges.
+That's a contradiction: Phase 1 only stops when *no* edge-increasing swap of size $\le K(L)$ exists! Therefore, Phase 1 must already be within $\frac{1}{2L}$ of $\frac{9}{10}$ of the optimum, and after Phase 2 snips the huge odd loops (losing at most $\frac{1}{2L + 1}$), the final 2-ECS is guaranteed to have at least $\left(\frac{9}{10} - \frac{1}{L}\right)$ of the optimal edges (and $\frac{9}{10} - \varepsilon$ for any $\varepsilon > 0$ by setting $L = \mathrm{den}(\varepsilon)$).
+
+### Where Does the Giant Swap Cap $K(L) = 3 \cdot 9^{2L \cdot 5^{2(L+3)}}$ Come From?
+
+Every single number in $K(L)$ traces directly back to one piece of the proof above:
+
+| Piece of $K(L)$ | Value | Where it comes from in the proof |
+|---|---|---|
+| Base swap size | **$3$** | Largest immediate edge-increasing move (Move 3: zipping $P_6$ or $P_8$ into an even loop). |
+| Per-round blowup | **$9$** | $4 \times 2 + 1$: each edge of $D$ touches $\le 2$ safety buffers, each touched neutral swap has $\le 4$ edges, plus $D$ itself. |
+| Safety buffer radius | **$L + 3$** | $4 + (L - 1)$: neutral swap radius ($4$) plus half of a banned short odd loop ($\le 2L - 1$). |
+| Separation distance | **$2(L + 3)$** | Twice the buffer radius so safety buffers of distinct swaps never overlap. |
+| Ball volume base | **$5$** | Combined max degree is $\le 4$, so each extra hop multiplies neighborhood size by at most $1 + 4 = 5$, giving $\le 5^{2(L+3)}$ vertices per blocked region. |
+| Slack multiplier | **$2L$** | Being $\frac{1}{2L}$ below $\frac{9}{10}$ guarantees $> \frac{1}{2L}$ of optimal edges' worth of good vertices, capping the simulation at $T(L) = 2L \cdot 5^{2(L+3)}$ rounds. |
+
+Two exponentials stack on top of each other: packing radius-$L$ safety buffers makes the round count $T(L)$ exponential in $L$, and rewinding $T(L)$ rounds multiplies the swap size by $9$ per round, putting $T(L)$ into the exponent. That makes $K(L)$ purely a theoretical constant (far too large to brute-force in practice), yet strictly independent of $n$ — which is what yields a polynomial-time guarantee for every fixed $\varepsilon > 0$.
 
 ---
 
